@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeYearRecap, recapYearFor, isRecapSeason, AVERAGE_EPISODE_MIN } from "./recap.js";
+import { computeYearRecap, recapYearFor, isRecapSeason, isRecapAvailable, AVERAGE_EPISODE_MIN } from "./recap.js";
 
 const dark = { tmdbId: 1, title: "Dark", genres: ["Sci-Fi", "Drame"], watched: true, userRating: 5, poster: "p1" };
 const lost = { tmdbId: 2, title: "Lost", genres: ["Mystère"], watched: false, poster: "p2" };
@@ -84,12 +84,23 @@ describe("Récap annuel", () => {
 });
 
 describe("Période du récap", () => {
-  it("décembre → année en cours, janvier → année précédente", () => {
-    expect(recapYearFor(new Date("2026-12-05"))).toBe(2026);
-    expect(recapYearFor(new Date("2027-01-10"))).toBe(2026);
+  it("dévoilé le 30 décembre ; avant, c'est le récap de l'année précédente", () => {
+    expect(recapYearFor(new Date(2026, 11, 29))).toBe(2025);
+    expect(recapYearFor(new Date(2026, 11, 30))).toBe(2026);
+    expect(recapYearFor(new Date(2027, 0, 10))).toBe(2026);
+    expect(recapYearFor(new Date(2027, 6, 1))).toBe(2026);
   });
-  it("bannière du 1er décembre au 15 janvier", () => {
-    expect(isRecapSeason(new Date("2026-12-01"))).toBe(true);
+  it("entrée du Profil : rien avant le premier récap (30 décembre 2026)", () => {
+    expect(isRecapAvailable(new Date(2026, 10, 29))).toBe(false);
+    expect(isRecapAvailable(new Date(2026, 11, 29))).toBe(false);
+    expect(isRecapAvailable(new Date(2026, 11, 30))).toBe(true);
+    expect(isRecapAvailable(new Date(2027, 5, 1))).toBe(true);
+  });
+  it("bannière du 30 décembre au 15 janvier", () => {
+    expect(isRecapSeason(new Date(2026, 11, 1))).toBe(false);
+    expect(isRecapSeason(new Date(2026, 11, 29))).toBe(false);
+    expect(isRecapSeason(new Date(2026, 11, 30))).toBe(true);
+    expect(isRecapSeason(new Date(2026, 11, 31))).toBe(true);
     expect(isRecapSeason(new Date("2027-01-15"))).toBe(true);
     expect(isRecapSeason(new Date("2027-01-16"))).toBe(false);
     expect(isRecapSeason(new Date("2026-11-29"))).toBe(false);
