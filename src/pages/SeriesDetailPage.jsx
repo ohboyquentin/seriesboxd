@@ -10,7 +10,7 @@ import { DetailSkeleton } from "../components/Skeleton.jsx";
 
 // ─── SERIES DETAIL PAGE ───────────────────────────────────────────────────────
 
-export function SeriesDetailPage({ series, library = [], onClose, onRate, onMarkWatched, onToggleWatchlist, onReviewsChanged, onActivity, onSnackbar, onRestoreSeries, onCheckEpisodes, watchedEpisodes: initialWatchedEps = {}, onWatchedEpisodesChange, onOpen, rewatchData, onRewatch, onAskConfirm, onSeriesMetaLoaded, onEpPopup, friendsData = [], currentUserId }) {
+export function SeriesDetailPage({ series, library = [], onClose, onRate, onMarkWatched, onToggleWatchlist, onToggleDropped, onReviewsChanged, onActivity, onSnackbar, onRestoreSeries, onCheckEpisodes, watchedEpisodes: initialWatchedEps = {}, onWatchedEpisodesChange, onOpen, rewatchData, onRewatch, onAskConfirm, onSeriesMetaLoaded, onEpPopup, friendsData = [], currentUserId }) {
   const liveSeries = library.find(s => s.tmdbId === series.tmdbId) || series;
   const [detailTab, setDetailTab] = useState(series._tab || "info");
   const [openSeason, setOpenSeason] = useState(1);
@@ -274,10 +274,22 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
           </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
+          {!liveSeries.watched && (liveSeries.dropped || Object.values(watchedEps).some(Boolean)) ? (
+          <button onClick={() => {
+            const title = liveSeries.title || series.title;
+            const wasDropped = !!liveSeries.dropped;
+            onToggleDropped?.(series.tmdbId);
+            if (!wasDropped) onSnackbar?.({ message: `${title} abandonnée`, onAction: () => onToggleDropped?.(series.tmdbId, { undo: true }) });
+          }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.dropped ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.dropped ? ORANGE_BORDER : "#222"), color: liveSeries.dropped ? ORANGE : "#808080", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+            <span style={{ fontSize: 14 }}>🚫</span>
+            <span>{liveSeries.dropped ? "Abandonnée ✓" : "Abandonner"}</span>
+          </button>
+          ) : (
           <button onClick={() => liveSeries.watched && onRewatch && onRewatch(series.title)} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: rewatchData ? ORANGE_DIM : "#111", border: "1px solid " + (rewatchData ? ORANGE_BORDER : "#222"), color: rewatchData ? ORANGE : liveSeries.watched ? "#808080" : "#808080", fontSize: 11, cursor: liveSeries.watched ? "pointer" : "default", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, opacity: liveSeries.watched ? 1 : 0.4 }}>
             <span style={{ fontSize: 14 }}>↺</span>
             <span>{rewatchData ? "×" + rewatchData.count : "Rewatch"}</span>
           </button>
+          )}
           <button onClick={() => { const isNow = !liveSeries.watched; if (isNow && seasons.length > 0) { const a = {}; seasons.forEach(s => s.episodes.forEach(ep => { a[epKey(s.n, ep.ep)] = true; })); setWatchedEps(a); } else if (!isNow) { const snapshot = watchedEps; setWatchedEps({}); onSnackbar?.({ message: `${liveSeries.title || series.title} retirée des séries vues`, onAction: () => { setWatchedEps(snapshot); onRestoreSeries?.(series.tmdbId, snapshot, { watched: true }); } }); } onMarkWatched(series.tmdbId, series, seasons); }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.watched ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.watched ? ORANGE_BORDER : "#222"), color: liveSeries.watched ? ORANGE : "#808080", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 14 }}>👁</span>
             <span>{liveSeries.watched ? "Vu ✓" : "Marquer vu"}</span>

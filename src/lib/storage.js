@@ -181,7 +181,7 @@ export function persistData(data, userId, remoteOk) {
     user: data.user,
     library: (data.library || []).map(s => ({
       tmdbId: s.tmdbId, title: s.title, poster: s.poster,
-      watched: s.watched, userRating: s.userRating, inWatchlist: s.inWatchlist,
+      watched: s.watched, userRating: s.userRating, inWatchlist: s.inWatchlist, dropped: s.dropped,
       episodes: s.episodes, seasons: s.seasons, genre: s.genre, genres: s.genres,
       year: s.year, status: s.status, rawStatus: s.rawStatus, origin_country: s.origin_country, voteCount: s.voteCount,
     })),

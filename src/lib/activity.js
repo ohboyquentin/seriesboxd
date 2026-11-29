@@ -14,6 +14,7 @@ const PHRASES = {
   watchlist_add:    (e, as, ta) => `${as} ajouté ${e.title} à ${ta} watchlist`,
   watchlist_remove: (e, as, ta) => `${as} retiré ${e.title} de ${ta} watchlist`,
   rewatch:          (e, as)     => `${as} revu ${e.title}`,
+  drop:             (e, as)     => `${as} abandonné ${e.title}`,
   list_create:      (e, as)     => `${as} créé la liste « ${e.listName} »`,
   season_done:      (e, as)     => `${as} fini la saison ${e.season} de ${e.title}`,
   episode:          (e, as)     => `${as} vu ${e.title} ${e.episodeCode}${e.episodeTitle ? ` – ${e.episodeTitle}` : ""}`,

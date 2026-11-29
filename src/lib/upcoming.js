@@ -1,5 +1,6 @@
 // Calendrier des sorties : prochain épisode de chaque série suivie (TMDB « next_episode_to_air »).
 import { tmdbViaClaude } from "./tmdb.js";
+import { isInProgress } from "./seriesState.js";
 
 export const MAX_SERIES = 100;  // nombre de séries interrogées au maximum
 const BATCH = 6;                // requêtes TMDB en parallèle
@@ -18,15 +19,14 @@ export const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDa
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 export const daysBetween = (from, to) => Math.round((startOfDay(to) - startOfDay(from)) / 86400000);
 
-// Séries à surveiller : vues, en cours (au moins un épisode coché) ou en watchlist.
+// Séries à surveiller : vues, en cours (au moins un épisode coché) ou en watchlist — jamais les abandonnées.
 // Les séries connues comme terminées ou annulées sont écartées (plus jamais d'épisode),
 // et celles encore diffusées passent en premier.
 const ENDED = new Set(["Ended", "Canceled"]);
 const AIRING = new Set(["Returning Series", "In Production", "Planned"]);
 export function upcomingCandidates(library = [], watchedEpisodes = {}) {
-  const inProgress = (s) => Object.values(watchedEpisodes[s.tmdbId] || {}).some(Boolean) && !s.watched;
   return library
-    .filter(s => (s.watched || inProgress(s) || s.inWatchlist) && !ENDED.has(s.rawStatus))
+    .filter(s => !s.dropped && (s.watched || isInProgress(s, watchedEpisodes) || s.inWatchlist) && !ENDED.has(s.rawStatus))
     .sort((a, b) => Number(AIRING.has(b.rawStatus)) - Number(AIRING.has(a.rawStatus)))
     .slice(0, MAX_SERIES);
 }

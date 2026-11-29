@@ -7,6 +7,6 @@ export const ALL_PLATFORMS = [
   { id: "9",    name: "Prime Video", logo: "P", color: "#00A8E1" },
   { id: "15",   name: "Hulu",        logo: "H", color: "#1CE783" },
 ];
-export const profileNavItems = ["Récap", "TV Shows", "À venir", "Badges", "Reviews", "Lists", "Watchlist", "Tags", "Abonnements", "Abonnés"];
+export const profileNavItems = ["Récap", "TV Shows", "Dropped", "À venir", "Badges", "Reviews", "Lists", "Watchlist", "Tags", "Abonnements", "Abonnés"];
 // Libellés affichés (les identifiants ci-dessus servent dans le code et ne changent pas)
-export const profileNavLabels = { "Récap": "✨ Mon année en séries", "TV Shows": "Séries vues", "Reviews": "Critiques", "Lists": "Listes" };
+export const profileNavLabels = { "Récap": "✨ Mon année en séries", "TV Shows": "Séries vues", "Dropped": "Abandonnées", "Reviews": "Critiques", "Lists": "Listes" };
