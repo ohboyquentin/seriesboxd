@@ -3,6 +3,7 @@ import { ErrorState, PosterCard } from "./ui.jsx";
 import { ORANGE } from "../constants/theme.js";
 import { adaptShow, tmdbViaClaude } from "../lib/tmdb.js";
 import { PosterRowSkeleton } from "./Skeleton.jsx";
+import { isInProgress } from "../lib/seriesState.js";
 
 // ─── HOME SECTION (live via Claude→TMDB) ──────────────────────────────────────
 
@@ -12,11 +13,7 @@ import { PosterRowSkeleton } from "./Skeleton.jsx";
 export function ContinueWatchingSection({ library, watchedEpisodes, onOpen, onSeeAll }) {
   const [showAll] = useState(false);
 
-  const inProgress = library.filter(s => {
-    const eps = watchedEpisodes[s.tmdbId];
-    const hasCheckedEps = eps && Object.values(eps).some(Boolean);
-    return hasCheckedEps && !s.watched;
-  });
+  const inProgress = library.filter(s => isInProgress(s, watchedEpisodes));
 
   if (inProgress.length === 0) return null;
 

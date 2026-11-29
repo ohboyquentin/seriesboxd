@@ -22,6 +22,7 @@ import { countUnread, fetchNotifications, markAllRead } from "./lib/notification
 import { isRecapSeason, isRecapAvailable, recapYearFor } from "./lib/recap.js";
 import { countThisWeek, fetchUpcoming } from "./lib/upcoming.js";
 import { mergeImport } from "./lib/tvtimeImport.js";
+import { isInProgress, droppedSeries, checkedCount } from "./lib/seriesState.js";
 import { loadSavedData, persistData } from "./lib/storage.js";
 import { OPENED_FROM_RECOVERY_LINK, supabase } from "./lib/supabase.js";
 import { adaptShow, clearTmdbMemoryCache, tmdbViaClaude } from "./lib/tmdb.js";
@@ -347,7 +348,7 @@ export default function SeriesBoxd() {
       const exists = prev.find(s => s.tmdbId === id);
       const base = exists ? prev : [...prev, { ...seriesData, tmdbId: id }];
       const isCurrentlyWatched = exists?.watched || false;
-      const updated = base.map(s => s.tmdbId === id ? { ...s, watched: !isCurrentlyWatched } : s);
+      const updated = base.map(s => s.tmdbId === id ? { ...s, watched: !isCurrentlyWatched, ...(!isCurrentlyWatched ? { dropped: false } : {}) } : s);
       const series = updated.find(s => s.tmdbId === id);
       if (series?.watched) addActivity("watch", `Tu as vu ${series.title}`, { act: "watch", tmdbId: id, title: series.title });
       return updated;
@@ -394,6 +395,19 @@ export default function SeriesBoxd() {
       return prev;
     });
   };
+  // Abandonner / reprendre une série (ses épisodes cochés restent)
+  const handleToggleDropped = (id, { undo = false } = {}) => {
+    const cur = library.find(s => s.tmdbId === id);
+    if (!cur) return;
+    const dropped = !cur.dropped;
+    setLibrary(prev => prev.map(s => s.tmdbId === id ? { ...s, dropped } : s));
+    if (dropped) addActivity("drop", `Tu as abandonné ${cur.title}`, { act: "drop", tmdbId: id, title: cur.title });
+    else if (undo) setActivityLog(prev => (prev[0]?.act === "drop" && prev[0].tmdbId === id ? prev.slice(1) : prev));
+  };
+  // Cocher un nouvel épisode d'une série abandonnée la remet en cours
+  const resumeIfDropped = (id, before, after) => {
+    if (checkedCount(after) > checkedCount(before)) setLibrary(prev => prev.map(s => s.tmdbId === id && s.dropped ? { ...s, dropped: false } : s));
+  };
   const openSeries = useCallback(s => {
     const existing = library.find(l => l.tmdbId === s.tmdbId);
     setDetailSeries(existing || s);
@@ -415,6 +429,7 @@ export default function SeriesBoxd() {
   };
   // « J'ai vu jusqu'ici » : coche des épisodes supplémentaires
   const checkEpisodes = (id, keys) => {
+    resumeIfDropped(id, watchedEpisodes[id], { ...(watchedEpisodes[id] || {}), ...Object.fromEntries(keys.map(k => [k, true])) });
     setWatchedEpisodes(prev => {
       const cur = { ...(prev[id] || {}) };
       keys.forEach(k => { cur[k] = true; });
@@ -644,7 +659,8 @@ export default function SeriesBoxd() {
       `}</style>
 
       <div style={{ width: "100%", maxWidth: 440, position: "relative", height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        {detailSeries && <SeriesDetailPage series={detailSeries} library={library} onClose={() => setDetailSeries(null)} onRate={handleRate} onMarkWatched={handleMarkWatched} onSnackbar={showSnackbar} onRestoreSeries={restoreSeries} onCheckEpisodes={checkEpisodes} onToggleWatchlist={handleToggleWatchlist} watchHistory={watchHistory} onReviewsChanged={reloadMyReviews} onActivity={addActivity} watchedEpisodes={watchedEpisodes[detailSeries?.tmdbId] || {}} rewatchData={rewatchCounts[detailSeries?.tmdbId] || null} onRewatch={(title) => askConfirm('Veux-tu ajouter un rewatch pour ' + title + ' ?', () => handleRewatch(detailSeries.tmdbId, title), { title: 'Rewatch', confirmLabel: 'Confirmer', danger: false })} onAskConfirm={askConfirm} onSeriesMetaLoaded={handleSeriesMetaLoaded} onEpPopup={(ep, seasonN) => setEpPopup({ ep, seasonN, tmdbId: detailSeries?.tmdbId })} friendsData={friendsActivity.filter(f => f.series?.tmdbId === detailSeries?.tmdbId)} currentUserId={authUser?.id} onWatchedEpisodesChange={(eps) => {
+        {detailSeries && <SeriesDetailPage series={detailSeries} library={library} onClose={() => setDetailSeries(null)} onRate={handleRate} onMarkWatched={handleMarkWatched} onSnackbar={showSnackbar} onRestoreSeries={restoreSeries} onCheckEpisodes={checkEpisodes} onToggleWatchlist={handleToggleWatchlist} onToggleDropped={handleToggleDropped} watchHistory={watchHistory} onReviewsChanged={reloadMyReviews} onActivity={addActivity} watchedEpisodes={watchedEpisodes[detailSeries?.tmdbId] || {}} rewatchData={rewatchCounts[detailSeries?.tmdbId] || null} onRewatch={(title) => askConfirm('Veux-tu ajouter un rewatch pour ' + title + ' ?', () => handleRewatch(detailSeries.tmdbId, title), { title: 'Rewatch', confirmLabel: 'Confirmer', danger: false })} onAskConfirm={askConfirm} onSeriesMetaLoaded={handleSeriesMetaLoaded} onEpPopup={(ep, seasonN) => setEpPopup({ ep, seasonN, tmdbId: detailSeries?.tmdbId })} friendsData={friendsActivity.filter(f => f.series?.tmdbId === detailSeries?.tmdbId)} currentUserId={authUser?.id} onWatchedEpisodesChange={(eps) => {
+          resumeIfDropped(detailSeries.tmdbId, watchedEpisodes[detailSeries.tmdbId], eps);
           setWatchedEpisodes(prev => ({ ...prev, [detailSeries.tmdbId]: eps }));
           // Auto-ajouter à la library si pas encore présente et qu'on coche un épisode
           const hasAny = Object.values(eps).some(Boolean);
@@ -720,7 +736,7 @@ export default function SeriesBoxd() {
                   <div style={{ color: ORANGE, fontSize: 18 }}>→</div>
                 </div>
               )}
-              <ContinueWatchingSection library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⏳ En cours de visionnage", inProgressList: library.filter(s => { const eps = watchedEpisodes[s.tmdbId]; return eps && Object.values(eps).some(Boolean) && !s.watched; }) })} />
+              <ContinueWatchingSection library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⏳ En cours de visionnage", inProgressList: library.filter(s => isInProgress(s, watchedEpisodes)) })} />
               <HomeSection key={`pop-${refreshKey}`} title="🔥 Populaires cette semaine" endpoint="/trending/tv/week" onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "🔥 Populaires cette semaine", endpoint: "/trending/tv/week" })} />
               <HomeSection key={`top-${refreshKey}`} title="⭐ Les mieux notées"  endpoint="/tv/top_rated"     onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⭐ Les mieux notées", endpoint: "/tv/top_rated" })} />
               <HomeSection key={`new-${refreshKey}`} title="📡 Nouveautés"        endpoint="/tv/on_the_air"    onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "📡 Nouveautés", endpoint: "/tv/on_the_air" })} />
@@ -1005,6 +1021,7 @@ export default function SeriesBoxd() {
                   // Compteur par onglet
                   const countMap = {
                     "TV Shows":     watched.length,
+                    "Dropped":      droppedSeries(library).length,
                     "Watchlist":    library.filter(s => s.inWatchlist).length,
                     "Badges":       unlockedBadgeIds.length,
                     "Reviews":      Object.values(extraReviews).flat().length,
@@ -1019,6 +1036,7 @@ export default function SeriesBoxd() {
                     <button key={item} onClick={() => {
                       if (item === "Récap")     { setShowRecap(true);         return; }
                       if (item === "Watchlist") { setShowWatchlistPage(true); return; }
+                      if (item === "Dropped")   { setSeeAllPage({ title: "🚫 Séries abandonnées", inProgressList: droppedSeries(library) }); return; }
                       if (item === "TV Shows")  { setShowTVShowsPage(true);  return; }
                       if (item === "À venir")   { setShowUpcomingPage(true); return; }
                       if (item === "Lists")    { setShowListsPage(true);    return; }
