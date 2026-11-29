@@ -20,6 +20,7 @@ import { deleteReview, fetchUserReviews, groupReviewsBySeries } from "./lib/revi
 import { deleteMyAccount, downloadJson, exportMyData } from "./lib/account.js";
 import { countUnread, fetchNotifications, markAllRead } from "./lib/notifications.js";
 import { isRecapSeason, recapYearFor } from "./lib/recap.js";
+import { countThisWeek, fetchUpcoming } from "./lib/upcoming.js";
 import { loadSavedData, persistData } from "./lib/storage.js";
 import { OPENED_FROM_RECOVERY_LINK, supabase } from "./lib/supabase.js";
 import { adaptShow, clearTmdbMemoryCache, tmdbViaClaude } from "./lib/tmdb.js";
@@ -121,6 +122,7 @@ export default function SeriesBoxd() {
   const closeSnackbar = useCallback(() => setSnackbar(null), []);
   const unwatchedDatesRef = useRef({}); // date « vue » d'une série retirée, pour pouvoir annuler
   const [refreshKey, setRefreshKey] = useState(0); // « tirer pour actualiser » : recharge les sections
+  const [episodesThisWeek, setEpisodesThisWeek] = useState(0); // sorties des 7 prochains jours (Accueil)
   const [accountDeleted, setAccountDeleted] = useState(false);    // message après suppression du compte
 
   // ─── Calcul automatique des badges ───────────────────────────────────────────
@@ -542,6 +544,19 @@ export default function SeriesBoxd() {
     }
   };
 
+  // ── « Cette semaine » sur l'Accueil : sorties des 7 prochains jours ──────────
+  const libraryCount = library.length;
+  useEffect(() => {
+    if (!dataLoaded || libraryCount === 0) return;
+    let cancelled = false;
+    fetchUpcoming(library, watchedEpisodes, { force: refreshKey > 0 })
+      .then(items => { if (!cancelled) setEpisodesThisWeek(countThisWeek(items)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    // Volontaire : recalcul seulement si le nombre de séries change ou après « tirer pour actualiser »
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataLoaded, libraryCount, refreshKey]);
+
   // ── Tirer pour actualiser (Accueil et Journal) ──────────────────────────────
   const { pull, refreshing } = usePullToRefresh(mainScrollRef, async () => {
     clearTmdbMemoryCache();
@@ -679,6 +694,15 @@ export default function SeriesBoxd() {
                     <div style={{ color: "#bdbdbd", fontSize: 12, marginTop: 2 }}>Tes chiffres, ta série de l'année, ton genre préféré…</div>
                   </div>
                   <div style={{ color: ORANGE, fontSize: 20 }}>→</div>
+                </div>
+              )}
+              {episodesThisWeek > 0 && (
+                <div onClick={() => setShowUpcomingPage(true)} style={{ margin: "0 20px 22px", padding: "12px 16px", borderRadius: 14, cursor: "pointer", background: "#111", border: "1px solid #1e1e1e", display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ fontSize: 20 }}>📅</div>
+                  <div style={{ flex: 1, color: "#e5e5e5", fontSize: 14 }}>
+                    Cette semaine : <b style={{ color: "#fff" }}>{episodesThisWeek} {episodesThisWeek > 1 ? "nouveaux épisodes" : "nouvel épisode"}</b>
+                  </div>
+                  <div style={{ color: ORANGE, fontSize: 18 }}>→</div>
                 </div>
               )}
               <ContinueWatchingSection library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⏳ En cours de visionnage", inProgressList: library.filter(s => { const eps = watchedEpisodes[s.tmdbId]; return eps && Object.values(eps).some(Boolean) && !s.watched; }) })} />
@@ -1032,7 +1056,7 @@ export default function SeriesBoxd() {
         {showRecap && <RecapPage year={recapYearFor()} library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} watchHistory={watchHistory} reviews={myReviews} userName={user.name} onClose={() => setShowRecap(false)} />}
         {showNotifications && <NotificationsPage notifications={notifications} loading={notificationsLoading} onClose={() => setShowNotifications(false)} onOpenNotification={openNotification} />}
         {seeAllPage && <SeeAllPage title={seeAllPage.title} endpoint={seeAllPage.endpoint} inProgressList={seeAllPage.inProgressList} onOpen={(s) => openSeries(s)} onClose={() => setSeeAllPage(null)} />}
-        {showUpcomingPage && <UpcomingPage library={library} watchedEpisodes={watchedEpisodes} />}
+        {showUpcomingPage && <UpcomingPage library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} />}
         {showTVShowsPage && <TVShowsPage watched={watched} watchHistory={watchHistory} openSeries={openSeries} rewatchCounts={rewatchCounts} />}
 
         {/* Watchlist Page */}
