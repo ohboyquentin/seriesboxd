@@ -19,6 +19,7 @@ import { computeUnlockedBadgeIds } from "./lib/badgeRules.js";
 import { deleteReview, fetchUserReviews, groupReviewsBySeries } from "./lib/reviews.js";
 import { deleteMyAccount, downloadJson, exportMyData } from "./lib/account.js";
 import { countUnread, fetchNotifications, markAllRead } from "./lib/notifications.js";
+import { isRecapSeason, recapYearFor } from "./lib/recap.js";
 import { loadSavedData, persistData } from "./lib/storage.js";
 import { OPENED_FROM_RECOVERY_LINK, supabase } from "./lib/supabase.js";
 import { adaptShow, clearTmdbMemoryCache, tmdbViaClaude } from "./lib/tmdb.js";
@@ -38,6 +39,7 @@ const SeeAllPage = lazyPage(() => import("./pages/SeeAllPage.jsx"), "SeeAllPage"
 const SettingsPage = lazyPage(() => import("./pages/SettingsPage.jsx"), "SettingsPage");
 const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.jsx"), "PrivacyPage");
 const NotificationsPage = lazyPage(() => import("./pages/NotificationsPage.jsx"), "NotificationsPage");
+const RecapPage = lazyPage(() => import("./pages/RecapPage.jsx"), "RecapPage");
 const TVShowsPage = lazyPage(() => import("./pages/TVShowsPage.jsx"), "TVShowsPage");
 const TagsPage = lazyPage(() => import("./pages/TagsPage.jsx"), "TagsPage");
 const UpcomingPage = lazyPage(() => import("./pages/UpcomingPage.jsx"), "UpcomingPage");
@@ -109,6 +111,7 @@ export default function SeriesBoxd() {
   const [showPrivacy, setShowPrivacy] = useState(false);          // page « Confidentialité »
   // Notifications
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showRecap, setShowRecap] = useState(false);      // récap annuel « Ton année en séries »
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -160,6 +163,7 @@ export default function SeriesBoxd() {
     setShowFollowersPage(false);
     setShowFollowingPage(false);
     setShowNotifications(false);
+    setShowRecap(false);
     setEpPopup(null);
     setConfirm(null);
     setTab("home");
@@ -570,6 +574,7 @@ export default function SeriesBoxd() {
     confirm           && { key: "confirm",    close: () => setConfirm(null) },
     showPrivacy       && { key: "privacy",    close: () => setShowPrivacy(false) },
     showNotifications && { key: "notifs",     close: () => setShowNotifications(false) },
+    showRecap         && { key: "recap",      close: () => setShowRecap(false) },
   ].filter(Boolean));
 
   if (!authReady || (authUser && !dataLoaded)) return (
@@ -666,6 +671,16 @@ export default function SeriesBoxd() {
           {tab === "home" && (
             <div style={{ paddingTop: 16 }}>
 
+              {isRecapSeason() && (
+                <div onClick={() => setShowRecap(true)} style={{ margin: "0 20px 24px", padding: "16px 18px", borderRadius: 16, cursor: "pointer", background: "linear-gradient(120deg, #3b0d4a, #1a0820 60%, #0e0e0e)", border: "1px solid rgba(236,166,238,.35)", display: "flex", alignItems: "center", gap: 14 }}>
+                  <div style={{ fontSize: 28 }}>✨</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Ton année {recapYearFor()} en séries</div>
+                    <div style={{ color: "#bdbdbd", fontSize: 12, marginTop: 2 }}>Tes chiffres, ta série de l'année, ton genre préféré…</div>
+                  </div>
+                  <div style={{ color: ORANGE, fontSize: 20 }}>→</div>
+                </div>
+              )}
               <ContinueWatchingSection library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⏳ En cours de visionnage", inProgressList: library.filter(s => { const eps = watchedEpisodes[s.tmdbId]; return eps && Object.values(eps).some(Boolean) && !s.watched; }) })} />
               <HomeSection key={`pop-${refreshKey}`} title="🔥 Populaires cette semaine" endpoint="/trending/tv/week" onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "🔥 Populaires cette semaine", endpoint: "/trending/tv/week" })} />
               <HomeSection key={`top-${refreshKey}`} title="⭐ Les mieux notées"  endpoint="/tv/top_rated"     onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⭐ Les mieux notées", endpoint: "/tv/top_rated" })} />
@@ -963,6 +978,7 @@ export default function SeriesBoxd() {
 
                   return (
                     <button key={item} onClick={() => {
+                      if (item === "Récap")     { setShowRecap(true);         return; }
                       if (item === "Watchlist") { setShowWatchlistPage(true); return; }
                       if (item === "TV Shows")  { setShowTVShowsPage(true);  return; }
                       if (item === "À venir")   { setShowUpcomingPage(true); return; }
@@ -1013,6 +1029,7 @@ export default function SeriesBoxd() {
           onOpenPrivacy={() => setShowPrivacy(true)} />}
         <Snackbar snackbar={snackbar} onClose={closeSnackbar} />
         {showPrivacy && <PrivacyPage onClose={() => setShowPrivacy(false)} />}
+        {showRecap && <RecapPage year={recapYearFor()} library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} watchHistory={watchHistory} reviews={myReviews} userName={user.name} onClose={() => setShowRecap(false)} />}
         {showNotifications && <NotificationsPage notifications={notifications} loading={notificationsLoading} onClose={() => setShowNotifications(false)} onOpenNotification={openNotification} />}
         {seeAllPage && <SeeAllPage title={seeAllPage.title} endpoint={seeAllPage.endpoint} inProgressList={seeAllPage.inProgressList} onOpen={(s) => openSeries(s)} onClose={() => setSeeAllPage(null)} />}
         {showUpcomingPage && <UpcomingPage library={library} watchedEpisodes={watchedEpisodes} />}
