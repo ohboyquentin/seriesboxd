@@ -19,7 +19,7 @@ import { computeUnlockedBadgeIds } from "./lib/badgeRules.js";
 import { deleteReview, fetchUserReviews, groupReviewsBySeries } from "./lib/reviews.js";
 import { deleteMyAccount, downloadJson, exportMyData } from "./lib/account.js";
 import { countUnread, fetchNotifications, markAllRead } from "./lib/notifications.js";
-import { isRecapSeason, recapYearFor } from "./lib/recap.js";
+import { isRecapSeason, isRecapAvailable, recapYearFor } from "./lib/recap.js";
 import { countThisWeek, fetchUpcoming } from "./lib/upcoming.js";
 import { mergeImport } from "./lib/tvtimeImport.js";
 import { loadSavedData, persistData } from "./lib/storage.js";
@@ -999,7 +999,7 @@ export default function SeriesBoxd() {
               })()}
 
               <div style={{ borderTop: "1px solid #161616", marginBottom: 4 }}>
-                {profileNavItems.map(item => {
+                {profileNavItems.filter(item => item !== "Récap" || isRecapAvailable()).map(item => {
                   const isActive = profileTab === item;
 
                   // Compteur par onglet

@@ -99,12 +99,22 @@ export function computeYearRecap({ year, library = [], watchedEpisodes = {}, act
   };
 }
 
-// Année du récap à afficher : celle en cours en décembre, la précédente en janvier
+// Le récap de l'année est dévoilé le 30 décembre
+const REVEAL_DAY = 30;
+export const FIRST_RECAP_YEAR = 2026;  // premier récap de SeriesBoxd
+const isRevealed = (date) => date.getMonth() === 11 && date.getDate() >= REVEAL_DAY;
+
+// Année du récap disponible : l'année en cours à partir du 30 décembre, sinon la précédente
 export function recapYearFor(date = new Date()) {
-  return date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear();
+  return isRevealed(date) ? date.getFullYear() : date.getFullYear() - 1;
 }
 
-// Période où la bannière s'affiche sur l'Accueil : du 1er décembre au 15 janvier
+// Un récap est-il disponible (entrée « Mon année en séries » du Profil) ?
+export function isRecapAvailable(date = new Date()) {
+  return recapYearFor(date) >= FIRST_RECAP_YEAR;
+}
+
+// Période où la bannière s'affiche sur l'Accueil : du 30 décembre au 15 janvier
 export function isRecapSeason(date = new Date()) {
-  return date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 15);
+  return isRevealed(date) || (date.getMonth() === 0 && date.getDate() <= 15);
 }
