@@ -103,7 +103,7 @@ export const ALL_BADGES = [
   { id:"sans_repit",        cat:"Complétion",  icon:"🏴",  name:"Sans répit",           desc:"Terminer 25 séries différentes",                  color:"#8fa36b" },
   { id:"papillonneur",      cat:"Complétion",  icon:"🦋",  name:"Le Papillonneur",      desc:"Terminer 50 séries différentes",                  color:"#8fa36b" },
   { id:"collec_fins",       cat:"Complétion",  icon:"🏆",  name:"Collectionneur de fins",desc:"Terminer 100 séries différentes",                color:"#c2a84b" },
-  { id:"cent_pourcent",     cat:"Complétion",  icon:"💯",  name:"100%",                 desc:"Terminer toutes les séries de son \"Keep watching\"",  color:"#c2a84b" },
+  { id:"cent_pourcent",     cat:"Complétion",  icon:"💯",  name:"100%",                 desc:"Terminer toutes les séries « En cours »",  color:"#c2a84b" },
   { id:"legende",           cat:"Complétion",  icon:"👑",  name:"Légende",              desc:"1000 heures de visionnage cumulées",              color:"#c2a84b" },
   { id:"un_pourcent",       cat:"Complétion",  icon:"🥇",  name:"1%",                   desc:"Badge détenu par moins de 1% des membres",        color:"#8a6ba3" },
 

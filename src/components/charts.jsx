@@ -7,7 +7,7 @@ export function GenreDonut({ genreData }) {
   const [hovered, setHovered] = useState(null);
   const size = 140, cx = 70, cy = 70, r = 52, ir = 32;
   const total = genreData.reduce((a, [, n]) => a + n, 0);
-  if (!total) return <div style={{ color: "#333", fontSize: 13, textAlign: "center", padding: 20 }}>Pas encore de données</div>;
+  if (!total) return <div style={{ color: "#808080", fontSize: 13, textAlign: "center", padding: 20 }}>Pas encore de données</div>;
   // Angle de départ de chaque part = début (-90°) + somme des parts précédentes
   const slices = genreData.map(([genre, count], i) => {
     const before = genreData.slice(0, i).reduce((a, [, n]) => a + n, 0);
@@ -19,7 +19,7 @@ export function GenreDonut({ genreData }) {
     const large = sweep > Math.PI ? 1 : 0;
     const path = `M${ix1},${iy1} L${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${ix2},${iy2} A${ir},${ir} 0 ${large} 0 ${ix1},${iy1}Z`;
     const mid = angle + sweep / 2;
-    return { genre, count, path, color: PALETTE[i] || "#555", mid };
+    return { genre, count, path, color: PALETTE[i] || "#939393", mid };
   });
   const hov = hovered !== null ? slices[hovered] : null;
   return (
@@ -44,7 +44,7 @@ export function GenreDonut({ genreData }) {
             onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}>
             <div style={{ width: 10, height: 10, borderRadius: 3, background: s.color, flexShrink: 0 }} />
             <div style={{ fontSize: 12, color: "#ccc", flex: 1 }}>{s.genre}</div>
-            <div style={{ fontSize: 12, color: "#555", fontWeight: 600 }}>{Math.round(s.count/total*100)}%</div>
+            <div style={{ fontSize: 12, color: "#939393", fontWeight: 600 }}>{Math.round(s.count/total*100)}%</div>
           </div>
         ))}
       </div>
@@ -69,9 +69,9 @@ export function RatingBars({ ratingDist, avgRating }) {
         <div style={{ background: ORANGE_DIM, border: `1px solid ${ORANGE_BORDER}`, borderRadius: 12, padding: "8px 16px", display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ color: ORANGE, fontSize: 20 }}>★</span>
           <span style={{ color: "#fff", fontWeight: 700, fontSize: 24, fontFamily: "'Playfair Display',Georgia,serif" }}>{avgRating}</span>
-          <span style={{ color: "#666", fontSize: 12 }}>moyenne</span>
+          <span style={{ color: "#9e9e9e", fontSize: 12 }}>moyenne</span>
         </div>
-        <div style={{ color: "#444", fontSize: 12 }}>{ratingDist.reduce((a, r) => a + r.count, 0)} notes</div>
+        <div style={{ color: "#888888", fontSize: 12 }}>{ratingDist.reduce((a, r) => a + r.count, 0)} notes</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {[...ratingDist].reverse().map(({ star, count }) => (
@@ -80,7 +80,7 @@ export function RatingBars({ ratingDist, avgRating }) {
             <div style={{ flex: 1, height: 10, background: "#141414", borderRadius: 6, overflow: "hidden" }}>
               <div style={{ height: "100%", background: `linear-gradient(90deg, #c026d3, #eca6ee)`, borderRadius: 6, width: animated ? `${(count/maxCount)*100}%` : "0%", transition: "width .8s cubic-bezier(.34,1.2,.64,1)", transitionDelay: `${(5-star)*.08}s` }} />
             </div>
-            <div style={{ width: 16, textAlign: "right", color: count > 0 ? "#888" : "#333", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{count}</div>
+            <div style={{ width: 16, textAlign: "right", color: count > 0 ? "#888" : "#808080", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{count}</div>
           </div>
         ))}
       </div>

@@ -48,14 +48,14 @@ export function AuthScreen({ onOpenPrivacy, notice = "" }) {
       <div style={{ width: "100%", maxWidth: 380 }}>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>📺</div>
-          <div style={{ fontSize: 28, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>Seriesboxd</div>
-          <div style={{ fontSize: 14, color: "#555", marginTop: 6 }}>Ta bibliothèque de séries</div>
+          <div style={{ fontSize: 28, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>Series<span style={{ color: ORANGE }}>Boxd</span></div>
+          <div style={{ fontSize: 14, color: "#939393", marginTop: 6 }}>Ta bibliothèque de séries</div>
         </div>
         {mode !== "reset" && (
           <div style={{ display: "flex", background: "#111", borderRadius: 14, padding: 4, marginBottom: 28 }}>
             {[["login","Connexion"],["register","Inscription"]].map(([m,l]) => (
               <button key={m} onClick={() => { setMode(m); setError(""); setSuccess(""); }}
-                style={{ flex: 1, padding: "10px 0", borderRadius: 10, background: mode===m?"#1e1e1e":"transparent", border: "none", color: mode===m?"#fff":"#555", fontSize: 14, fontWeight: mode===m?600:400, cursor: "pointer" }}>
+                style={{ flex: 1, padding: "10px 0", borderRadius: 10, background: mode===m?"#1e1e1e":"transparent", border: "none", color: mode===m?"#fff":"#939393", fontSize: 14, fontWeight: mode===m?600:400, cursor: "pointer" }}>
                 {l}
               </button>
             ))}
@@ -73,25 +73,25 @@ export function AuthScreen({ onOpenPrivacy, notice = "" }) {
           {error   && <div style={{ color:"#f87171", fontSize:13, textAlign:"center", background:"rgba(248,113,113,.1)", padding:"10px 14px", borderRadius:10 }}>{error}</div>}
           {success && <div style={{ color:"#4ade80", fontSize:13, textAlign:"center", background:"rgba(74,222,128,.1)",  padding:"10px 14px", borderRadius:10 }}>{success}</div>}
           <button onClick={handle} disabled={loading}
-            style={{ padding:"14px", background:loading?"#222":ORANGE, border:"none", borderRadius:12, color:loading?"#555":"#000", fontSize:15, fontWeight:700, cursor:loading?"default":"pointer" }}>
+            style={{ padding:"14px", background:loading?"#222":ORANGE, border:"none", borderRadius:12, color:loading?"#939393":"#000", fontSize:15, fontWeight:700, cursor:loading?"default":"pointer" }}>
             {loading ? "..." : mode==="login" ? "Se connecter" : mode==="register" ? "Créer un compte" : "Envoyer le lien"}
           </button>
           {mode === "login" && (
             <button onClick={() => { setMode("reset"); setError(""); setSuccess(""); }}
-              style={{ background:"none", border:"none", color:"#555", fontSize:13, cursor:"pointer", textAlign:"center" }}>
+              style={{ background:"none", border:"none", color:"#939393", fontSize:13, cursor:"pointer", textAlign:"center" }}>
               Mot de passe oublié ?
             </button>
           )}
           {mode === "reset" && (
             <button onClick={() => { setMode("login"); setError(""); setSuccess(""); }}
-              style={{ background:"none", border:"none", color:"#555", fontSize:13, cursor:"pointer", textAlign:"center" }}>
+              style={{ background:"none", border:"none", color:"#939393", fontSize:13, cursor:"pointer", textAlign:"center" }}>
               ← Retour à la connexion
             </button>
           )}
           {notice && <div style={{ color:"#4ade80", fontSize:13, textAlign:"center", background:"rgba(74,222,128,.1)", padding:"10px 14px", borderRadius:10 }}>{notice}</div>}
           {onOpenPrivacy && (
             <button onClick={onOpenPrivacy}
-              style={{ background:"none", border:"none", color:"#444", fontSize:12, cursor:"pointer", textAlign:"center", marginTop: 8, textDecoration: "underline" }}>
+              style={{ background:"none", border:"none", color:"#888888", fontSize:12, cursor:"pointer", textAlign:"center", marginTop: 8, textDecoration: "underline" }}>
               Confidentialité
             </button>
           )}

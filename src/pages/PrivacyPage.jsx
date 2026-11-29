@@ -23,7 +23,7 @@ export function PrivacyPage({ onClose }) {
         <button onClick={onClose} aria-label="Fermer" style={{ background: "none", border: "none", color: "#888", fontSize: 22, cursor: "pointer", padding: 0, lineHeight: 1 }}>←</button>
         <div>
           <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>Confidentialité</div>
-          <div style={{ fontSize: 11, color: "#555", marginTop: 2 }}>Mise à jour : {LAST_UPDATE}</div>
+          <div style={{ fontSize: 11, color: "#939393", marginTop: 2 }}>Mise à jour : {LAST_UPDATE}</div>
         </div>
       </div>
 

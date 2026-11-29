@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { Spinner } from "../components/ui.jsx";
 import { ORANGE } from "../constants/theme.js";
 import { tmdbViaClaude } from "../lib/tmdb.js";
 import { scrollTopOnMount } from "../lib/dom.js";
+import { ListSkeleton } from "../components/Skeleton.jsx";
 
 // ─── UPCOMING PAGE ────────────────────────────────────────────────────────────
 
@@ -68,19 +68,19 @@ export function UpcomingPage({ library, watchedEpisodes = {} }) {
     <div ref={scrollTopOnMount} style={{ position: "fixed", inset: 0, background: "#080808", zIndex: 900, overflowY: "auto", paddingBottom: 100, maxWidth: 440, margin: "0 auto" }}>
       <div style={{ padding: "52px 20px 20px" }}>
         <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>À venir</div>
-        <div style={{ fontSize: 12, color: "#555", marginTop: 2 }}>Prochains épisodes de tes séries</div>
+        <div style={{ fontSize: 12, color: "#939393", marginTop: 2 }}>Prochains épisodes de tes séries</div>
       </div>
 
       {loading ? (
         <div>
-          <Spinner />
-          <div style={{ textAlign: "center", color: "#444", fontSize: 12, marginTop: 8 }}>Recherche des prochains épisodes…</div>
+          <div style={{ textAlign: "center", color: "#888888", fontSize: 12, margin: "4px 0 6px" }}>Recherche des prochains épisodes…</div>
+          <ListSkeleton rows={5} />
         </div>
       ) : items.length === 0 ? (
         <div style={{ textAlign: "center", padding: "80px 20px" }}>
           <div style={{ fontSize: 36, marginBottom: 16, opacity: .3 }}>📅</div>
-          <div style={{ color: "#333", fontSize: 14 }}>Aucun épisode à venir</div>
-          <div style={{ color: "#2a2a2a", fontSize: 12, marginTop: 8 }}>Les séries que tu suis n'ont pas d'épisode prévu prochainement</div>
+          <div style={{ color: "#808080", fontSize: 14 }}>Aucun épisode à venir</div>
+          <div style={{ color: "#808080", fontSize: 12, marginTop: 8 }}>Les séries que tu suis n'ont pas d'épisode prévu prochainement</div>
         </div>
       ) : (
         <div style={{ padding: "0 20px" }}>
@@ -94,7 +94,7 @@ export function UpcomingPage({ library, watchedEpisodes = {} }) {
               {/* Infos */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ color: "#fff", fontWeight: 600, fontSize: 14, fontFamily: "'Playfair Display',Georgia,serif", lineHeight: 1.3 }}>{item.title}</div>
-                <div style={{ color: "#777", fontSize: 12, marginTop: 4 }}>
+                <div style={{ color: "#808080", fontSize: 12, marginTop: 4 }}>
                   <span style={{ color: ORANGE, fontWeight: 600 }}>{item.episodeNumber}</span>
                   {item.episodeName && <span> · {item.episodeName}</span>}
                 </div>
@@ -103,7 +103,7 @@ export function UpcomingPage({ library, watchedEpisodes = {} }) {
               {/* Jours restants */}
               <div style={{ flexShrink: 0, textAlign: "right" }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#ccc" }}>{formatDays(item.daysLeft)}</div>
-                <div style={{ fontSize: 10, color: "#444", marginTop: 3 }}>
+                <div style={{ fontSize: 10, color: "#888888", marginTop: 3 }}>
                   {item.airDate.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                 </div>
               </div>

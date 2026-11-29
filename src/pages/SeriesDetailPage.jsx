@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { SimilarSeries } from "../components/SimilarSeries.jsx";
-import { ErrorState, Spinner, StarRating } from "../components/ui.jsx";
+import { ErrorState, StarRating } from "../components/ui.jsx";
 import { ORANGE, ORANGE_BORDER, ORANGE_DIM } from "../constants/theme.js";
 import { initialOf } from "../lib/format.js";
 import { addReviewComment, createReview, fetchSeriesReviews, setReviewLike } from "../lib/reviews.js";
 import { GENRE_MAP, IMG, backdropUrl, tmdbStatus, tmdbViaClaude } from "../lib/tmdb.js";
+import { DetailSkeleton } from "../components/Skeleton.jsx";
 
 // ─── SERIES DETAIL PAGE ───────────────────────────────────────────────────────
 
@@ -244,19 +245,19 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ color: ORANGE, fontSize: 18 }}>★</span>
             <span style={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>{series.rating}</span>
-            <span style={{ color: "#444", fontSize: 13 }}>/5 · communauté</span>
+            <span style={{ color: "#888888", fontSize: 13 }}>/5 · communauté</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ color: "#555", fontSize: 12 }}>Ta note :</span>
+            <span style={{ color: "#939393", fontSize: 12 }}>Ta note :</span>
             <StarRating value={userRating} onChange={r => { setUserRating(r); onRate(series.tmdbId, r, series); }} size={20} />
           </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={() => liveSeries.watched && onRewatch && onRewatch(series.title)} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: rewatchData ? ORANGE_DIM : "#111", border: "1px solid " + (rewatchData ? ORANGE_BORDER : "#222"), color: rewatchData ? ORANGE : liveSeries.watched ? "#777" : "#333", fontSize: 11, cursor: liveSeries.watched ? "pointer" : "default", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, opacity: liveSeries.watched ? 1 : 0.4 }}>
+          <button onClick={() => liveSeries.watched && onRewatch && onRewatch(series.title)} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: rewatchData ? ORANGE_DIM : "#111", border: "1px solid " + (rewatchData ? ORANGE_BORDER : "#222"), color: rewatchData ? ORANGE : liveSeries.watched ? "#808080" : "#808080", fontSize: 11, cursor: liveSeries.watched ? "pointer" : "default", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, opacity: liveSeries.watched ? 1 : 0.4 }}>
             <span style={{ fontSize: 14 }}>↺</span>
             <span>{rewatchData ? "×" + rewatchData.count : "Rewatch"}</span>
           </button>
-          <button onClick={() => { const isNow = !liveSeries.watched; if (isNow && seasons.length > 0) { const a = {}; seasons.forEach(s => s.episodes.forEach(ep => { a[epKey(s.n, ep.ep)] = true; })); setWatchedEps(a); } else if (!isNow) setWatchedEps({}); onMarkWatched(series.tmdbId, series, seasons); }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.watched ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.watched ? ORANGE_BORDER : "#222"), color: liveSeries.watched ? ORANGE : "#777", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+          <button onClick={() => { const isNow = !liveSeries.watched; if (isNow && seasons.length > 0) { const a = {}; seasons.forEach(s => s.episodes.forEach(ep => { a[epKey(s.n, ep.ep)] = true; })); setWatchedEps(a); } else if (!isNow) setWatchedEps({}); onMarkWatched(series.tmdbId, series, seasons); }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.watched ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.watched ? ORANGE_BORDER : "#222"), color: liveSeries.watched ? ORANGE : "#808080", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 14 }}>👁</span>
             <span>{liveSeries.watched ? "Vu ✓" : "Marquer vu"}</span>
           </button>
@@ -266,11 +267,11 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
             } else {
               onToggleWatchlist(series.tmdbId, series);
             }
-          }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.inWatchlist ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.inWatchlist ? ORANGE_BORDER : "#222"), color: liveSeries.inWatchlist ? ORANGE : "#777", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+          }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.inWatchlist ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.inWatchlist ? ORANGE_BORDER : "#222"), color: liveSeries.inWatchlist ? ORANGE : "#808080", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 14 }}>&#128278;</span>
             <span>{liveSeries.inWatchlist ? "Watchlist ✓" : "Watchlist"}</span>
           </button>
-          <button onClick={() => { setShowForm(!showForm); setDetailTab("reviews"); }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: showForm ? ORANGE_DIM : "#111", border: "1px solid " + (showForm ? ORANGE_BORDER : "#222"), color: showForm ? ORANGE : "#777", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+          <button onClick={() => { setShowForm(!showForm); setDetailTab("reviews"); }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: showForm ? ORANGE_DIM : "#111", border: "1px solid " + (showForm ? ORANGE_BORDER : "#222"), color: showForm ? ORANGE : "#808080", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 14 }}>&#128172;</span>
             <span>Critique</span>
           </button>
@@ -299,8 +300,8 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
             </div>
             <div style={{ flex: 1 }}>
               <span style={{ color: "#ccc", fontSize: 12, fontWeight: 600 }}>{names}{extra}</span>
-              <span style={{ color: "#555", fontSize: 12 }}> {uniqueFriends.length > 1 ? "ont" : "a"} vu cette série</span>
-              {avgRating && <span style={{ color: "#555", fontSize: 12 }}> · ★ {avgRating} en moyenne</span>}
+              <span style={{ color: "#939393", fontSize: 12 }}> {uniqueFriends.length > 1 ? "ont" : "a"} vu cette série</span>
+              {avgRating && <span style={{ color: "#939393", fontSize: 12 }}> · ★ {avgRating} en moyenne</span>}
             </div>
           </div>
         );
@@ -309,13 +310,13 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
       {/* Tabs */}
       <div style={{ display: "flex", borderBottom: "1px solid #161616" }}>
         {["info","épisodes","reviews"].map(t => (
-          <button key={t} onClick={() => setDetailTab(t)} style={{ flex: 1, padding: "13px 0", background: "none", border: "none", borderBottom: detailTab === t ? `2px solid ${ORANGE}` : "2px solid transparent", color: detailTab === t ? "#fff" : "#555", fontSize: 13, fontWeight: detailTab === t ? 600 : 400, cursor: "pointer" }}>
-            {t.charAt(0).toUpperCase()+t.slice(1)}
+          <button key={t} onClick={() => setDetailTab(t)} style={{ flex: 1, padding: "13px 0", background: "none", border: "none", borderBottom: detailTab === t ? `2px solid ${ORANGE}` : "2px solid transparent", color: detailTab === t ? "#fff" : "#939393", fontSize: 13, fontWeight: detailTab === t ? 600 : 400, cursor: "pointer" }}>
+            {t === "reviews" ? "Critiques" : t.charAt(0).toUpperCase()+t.slice(1)}
           </button>
         ))}
       </div>
 
-      {loading && <Spinner />}
+      {loading && <DetailSkeleton />}
 
       {!loading && detailError && (
         <div style={{ padding: "20px" }}>
@@ -331,19 +332,19 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
         <div style={{ padding: "20px 20px 40px" }}>
           {detail?.overview && (
             <div style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 8 }}>Synopsis</div>
+              <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 8 }}>Synopsis</div>
               <div style={{ color: "#ccc", fontSize: 14, lineHeight: 1.65 }}>{detail.overview}</div>
             </div>
           )}
           {detail?.created_by?.length > 0 && (
             <div style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 8 }}>Créé par</div>
+              <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 8 }}>Créé par</div>
               <div style={{ color: "#fff", fontSize: 14, fontWeight: 500 }}>{detail.created_by.map(c => c.name).join(", ")}</div>
             </div>
           )}
           {detail?.cast?.length > 0 && (
             <div style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 12 }}>Casting</div>
+              <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 12 }}>Casting</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {detail.cast.map((c, i) => (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -352,7 +353,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
                     </div>
                     <div>
                       <div style={{ color: "#fff", fontSize: 14, fontWeight: 500 }}>{c.name}</div>
-                      <div style={{ color: "#555", fontSize: 12 }}>{c.role}</div>
+                      <div style={{ color: "#939393", fontSize: 12 }}>{c.role}</div>
                     </div>
                   </div>
                 ))}
@@ -360,7 +361,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
             </div>
           )}
           <div>
-            <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 12 }}>Disponible sur</div>
+            <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 12 }}>Disponible sur</div>
             {detail?.streaming?.length > 0 ? (
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 {detail.streaming.map((s, i) => (
@@ -371,7 +372,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
                 ))}
               </div>
             ) : (
-              <div style={{ color: "#444", fontSize: 13 }}>Non disponible en France pour l'instant</div>
+              <div style={{ color: "#888888", fontSize: 13 }}>Non disponible en France pour l'instant</div>
             )}
           </div>
 
@@ -388,7 +389,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
               const prog = seasonProgress(s.n);
               const allDone = prog.total > 0 && prog.watched === prog.total;
               return (
-                <button key={s.n} onClick={() => setOpenSeason(s.n)} style={{ padding: "8px 14px", borderRadius: 20, flexShrink: 0, background: openSeason === s.n ? ORANGE : "#111", border: `1px solid ${openSeason === s.n ? ORANGE : allDone ? "rgba(234,179,8,0.4)" : "#222"}`, color: openSeason === s.n ? "#000" : allDone ? ORANGE : "#666", fontSize: 13, fontWeight: openSeason === s.n ? 700 : 400, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+                <button key={s.n} onClick={() => setOpenSeason(s.n)} style={{ padding: "8px 14px", borderRadius: 20, flexShrink: 0, background: openSeason === s.n ? ORANGE : "#111", border: `1px solid ${openSeason === s.n ? ORANGE : allDone ? "rgba(234,179,8,0.4)" : "#222"}`, color: openSeason === s.n ? "#000" : allDone ? ORANGE : "#9e9e9e", fontSize: 13, fontWeight: openSeason === s.n ? 700 : 400, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
                   {allDone && <span style={{ fontSize: 11 }}>✓</span>}
                   Saison {s.n}
                   {prog.total > 0 && !allDone && <span style={{ fontSize: 10, opacity: .7 }}>{prog.watched}/{prog.total}</span>}
@@ -405,9 +406,9 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
                   <div style={{ height: 4, background: "#1a1a1a", borderRadius: 4, overflow: "hidden" }}>
                     <div style={{ height: "100%", background: ORANGE, borderRadius: 4, width: prog.total > 0 ? `${(prog.watched / prog.total) * 100}%` : "0%", transition: "width .3s ease" }} />
                   </div>
-                  <div style={{ fontSize: 11, color: "#555", marginTop: 5 }}>{prog.watched} / {prog.total} épisodes vus</div>
+                  <div style={{ fontSize: 11, color: "#939393", marginTop: 5 }}>{prog.watched} / {prog.total} épisodes vus</div>
                 </div>
-                <button onClick={() => toggleSeason(season.n)} style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 20, background: allDone ? ORANGE_DIM : "#111", border: `1px solid ${allDone ? ORANGE_BORDER : "#2a2a2a"}`, color: allDone ? ORANGE : "#666", fontSize: 11, cursor: "pointer" }}>
+                <button onClick={() => toggleSeason(season.n)} style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 20, background: allDone ? ORANGE_DIM : "#111", border: `1px solid ${allDone ? ORANGE_BORDER : "#2a2a2a"}`, color: allDone ? ORANGE : "#9e9e9e", fontSize: 11, cursor: "pointer" }}>
                   {allDone ? "Tout décocher" : "Tout cocher"}
                 </button>
               </div>
@@ -421,7 +422,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
                   <div key={i} style={{ display: "flex", gap: 12, padding: "12px 20px", borderBottom: "1px solid #0e0e0e", alignItems: "flex-start", background: isWatched ? "rgba(234,179,8,0.04)" : "transparent", transition: "background .15s" }}>
                     {/* Thumbnail — clic pour voir le détail */}
                     <div onClick={() => onEpPopup && onEpPopup(ep, season.n)} style={{ width: 80, height: 46, borderRadius: 8, overflow: "hidden", background: "#141414", flexShrink: 0, position: "relative", cursor: "pointer" }}>
-                      {ep.still ? <img src={ep.still} style={{ width: "100%", height: "100%", objectFit: "cover", opacity: isWatched ? 0.45 : 1, transition: "opacity .2s" }} /> : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#333", fontSize: 16 }}>▶</div>}
+                      {ep.still ? <img src={ep.still} style={{ width: "100%", height: "100%", objectFit: "cover", opacity: isWatched ? 0.45 : 1, transition: "opacity .2s" }} /> : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#808080", fontSize: 16 }}>▶</div>}
                       {isWatched && (
                         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
                           <div style={{ width: 22, height: 22, borderRadius: "50%", background: ORANGE, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "#000" }}>✓</div>
@@ -431,11 +432,11 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
                     {/* Infos — clic pour voir le détail aussi */}
                     <div onClick={() => onEpPopup && onEpPopup(ep, season.n)} style={{ flex: 1, cursor: "pointer" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                        <div style={{ color: isWatched ? "#666" : "#fff", fontSize: 13, fontWeight: 500, flex: 1, paddingRight: 8, textDecoration: isWatched ? "line-through" : "none", transition: "color .2s" }}>{ep.title}</div>
-                        <div style={{ color: "#444", fontSize: 11, flexShrink: 0 }}>{ep.duration}</div>
+                        <div style={{ color: isWatched ? "#9e9e9e" : "#fff", fontSize: 13, fontWeight: 500, flex: 1, paddingRight: 8, textDecoration: isWatched ? "line-through" : "none", transition: "color .2s" }}>{ep.title}</div>
+                        <div style={{ color: "#888888", fontSize: 11, flexShrink: 0 }}>{ep.duration}</div>
                       </div>
-                      <div style={{ color: "#555", fontSize: 11, marginTop: 2 }}>S{season.n}E{ep.ep}</div>
-                      {ep.overview && <div style={{ color: "#444", fontSize: 11, marginTop: 4, lineHeight: 1.4 }}>{ep.overview.slice(0,90)}{ep.overview.length>90?"…":""}</div>}
+                      <div style={{ color: "#939393", fontSize: 11, marginTop: 2 }}>S{season.n}E{ep.ep}</div>
+                      {ep.overview && <div style={{ color: "#888888", fontSize: 11, marginTop: 4, lineHeight: 1.4 }}>{ep.overview.slice(0,90)}{ep.overview.length>90?"…":""}</div>}
                     </div>
                     {/* Cercle à cocher — remplace l'ancien bouton ℹ */}
                     <button onClick={(e) => { e.stopPropagation(); toggleEpisode(season.n, ep.ep); }} style={{ width: 24, height: 24, borderRadius: "50%", background: isWatched ? ORANGE : "transparent", border: `1.5px solid ${isWatched ? ORANGE : "#333"}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, flexShrink: 0, alignSelf: "center", transition: "background .15s, border-color .15s" }}>
@@ -446,7 +447,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
               })}
             </div>
           ))}
-          {seasons.length === 0 && <div style={{ textAlign: "center", color: "#333", fontSize: 13, padding: 40 }}>Données non disponibles</div>}
+          {seasons.length === 0 && <div style={{ textAlign: "center", color: "#808080", fontSize: 13, padding: 40 }}>Données non disponibles</div>}
         </div>
       )}
 
@@ -459,18 +460,18 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
               <div style={{ marginBottom: 12 }}><StarRating value={reviewRating} onChange={setReviewRating} size={22} /></div>
               <textarea value={reviewText} onChange={e => setReviewText(e.target.value)} placeholder="Partage ton avis..." style={{ width: "100%", background: "#141414", border: "1px solid #252525", borderRadius: 10, padding: "12px", color: "#ddd", fontSize: 14, lineHeight: 1.5, minHeight: 100, resize: "none", outline: "none", fontFamily: "'DM Sans',system-ui,sans-serif" }} />
               <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
-                <button onClick={() => setShowForm(false)} style={{ flex: 1, padding: "10px", borderRadius: 10, background: "#111", border: "1px solid #222", color: "#666", fontSize: 13, cursor: "pointer" }}>Annuler</button>
-                <button onClick={handleSubmit} disabled={publishing || !reviewText.trim()} style={{ flex: 2, padding: "10px", borderRadius: 10, background: publishing || !reviewText.trim() ? "#222" : ORANGE, border: "none", color: publishing || !reviewText.trim() ? "#555" : "#fff", fontSize: 13, fontWeight: 600, cursor: publishing ? "default" : "pointer" }}>{publishing ? "Publication…" : "Publier"}</button>
+                <button onClick={() => setShowForm(false)} style={{ flex: 1, padding: "10px", borderRadius: 10, background: "#111", border: "1px solid #222", color: "#9e9e9e", fontSize: 13, cursor: "pointer" }}>Annuler</button>
+                <button onClick={handleSubmit} disabled={publishing || !reviewText.trim()} style={{ flex: 2, padding: "10px", borderRadius: 10, background: publishing || !reviewText.trim() ? "#222" : ORANGE, border: "none", color: publishing || !reviewText.trim() ? "#939393" : "#fff", fontSize: 13, fontWeight: 600, cursor: publishing ? "default" : "pointer" }}>{publishing ? "Publication…" : "Publier"}</button>
               </div>
             </div>
           )}
           {!showForm && (
-            <button onClick={() => setShowForm(true)} style={{ width: "100%", padding: "13px", marginBottom: 20, background: "transparent", border: "1px dashed #2a2a2a", borderRadius: 12, color: "#555", fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <button onClick={() => setShowForm(true)} style={{ width: "100%", padding: "13px", marginBottom: 20, background: "transparent", border: "1px dashed #2a2a2a", borderRadius: 12, color: "#939393", fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               ✏️ Écrire une critique
             </button>
           )}
           {reviewsError && <div style={{ color:"#f87171", fontSize:13, background:"rgba(248,113,113,.1)", padding:"10px 14px", borderRadius:10, marginBottom: 14 }}>{reviewsError}</div>}
-          <div style={{ fontSize: 13, color: "#444", marginBottom: 14 }}>{reviews.length} critique{reviews.length!==1?"s":""}{reviewsLoading && <span style={{ color: "#333" }}> · chargement…</span>}</div>
+          <div style={{ fontSize: 13, color: "#888888", marginBottom: 14 }}>{reviews.length} critique{reviews.length!==1?"s":""}{reviewsLoading && <span style={{ color: "#808080" }}> · chargement…</span>}</div>
           {(() => {
             const sortedReviews = [...reviews].sort((a, b) => (b.likes || 0) - (a.likes || 0));
             const displayedReviews = showAllReviews ? sortedReviews : sortedReviews.slice(0, 3);
@@ -486,20 +487,20 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
                         </div>
                         <div>
                           <div style={{ color: "#fff", fontWeight: 600, fontSize: 14 }}>{rv.user}</div>
-                          <div style={{ color: "#444", fontSize: 11 }}>{rv.date}</div>
+                          <div style={{ color: "#888888", fontSize: 11 }}>{rv.date}</div>
                         </div>
                       </div>
                       <StarRating value={rv.rating} size={12} />
                     </div>
                     <div style={{ color: "#bbb", fontSize: 14, lineHeight: 1.6, marginBottom: 12 }}>{rv.text}</div>
                     {/* J'aime et commentaires : possibles sur toutes les critiques quand on est connecté */}
-                    <button onClick={() => handleToggleLike(rv)} disabled={!currentUserId} style={{ display: "flex", alignItems: "center", gap: 6, background: rv.liked ? ORANGE_DIM : "transparent", border: `1px solid ${rv.liked ? ORANGE_BORDER : "#252525"}`, borderRadius: 20, padding: "5px 12px", cursor: currentUserId ? "pointer" : "default", color: rv.liked ? ORANGE : "#555", fontSize: 12 }}>
+                    <button onClick={() => handleToggleLike(rv)} disabled={!currentUserId} style={{ display: "flex", alignItems: "center", gap: 6, background: rv.liked ? ORANGE_DIM : "transparent", border: `1px solid ${rv.liked ? ORANGE_BORDER : "#252525"}`, borderRadius: 20, padding: "5px 12px", cursor: currentUserId ? "pointer" : "default", color: rv.liked ? ORANGE : "#939393", fontSize: 12 }}>
                       <span>{rv.liked?"♥":"♡"}</span> <span>{rv.likes} J'aime</span>
                     </button>
                     <ReviewComments review={rv} canComment={!!currentUserId} onAddComment={(text) => handleAddComment(rv, text)} />
                   </div>
                 ))}
-                {!reviews.length && !reviewsLoading && <div style={{ textAlign: "center", color: "#333", fontSize: 13, padding: "30px 0" }}>Sois le premier à écrire une critique ✨</div>}
+                {!reviews.length && !reviewsLoading && <div style={{ textAlign: "center", color: "#808080", fontSize: 13, padding: "30px 0" }}>Sois le premier à écrire une critique ✨</div>}
                 {!showAllReviews && remaining > 0 && (
                   <button onClick={() => setShowAllReviews(true)} style={{ width: "100%", padding: "12px", background: "#0e0e0e", border: "1px solid #1e1e1e", borderRadius: 12, color: ORANGE, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
                     Voir plus de critiques ({remaining})
@@ -528,7 +529,7 @@ function ReviewComments({ review, canComment, onAddComment }) {
   };
   return (
     <div style={{ marginTop: 10 }}>
-      <div onClick={() => setOpen(o => !o)} style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#555", fontSize: 12 }}>
+      <div onClick={() => setOpen(o => !o)} style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#939393", fontSize: 12 }}>
         <span>💬</span><span>{comments.length > 0 ? `${comments.length} commentaire${comments.length > 1 ? "s" : ""}` : "Commenter"}</span>
       </div>
       {open && (
@@ -544,7 +545,7 @@ function ReviewComments({ review, canComment, onAddComment }) {
           ))}
           {canComment && <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
             <input value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === "Enter" && submit()} placeholder="Ajouter un commentaire…" style={{ flex: 1, padding: "8px 12px", background: "#141414", border: "1px solid #222", borderRadius: 20, color: "#fff", fontSize: 12, outline: "none", fontFamily: "'DM Sans',system-ui,sans-serif" }} />
-            <button onClick={submit} disabled={!text.trim()} style={{ padding: "8px 14px", borderRadius: 20, background: text.trim() ? ORANGE_DIM : "#111", border: `1px solid ${text.trim() ? ORANGE_BORDER : "#222"}`, color: text.trim() ? ORANGE : "#444", fontSize: 12, cursor: text.trim() ? "pointer" : "default", flexShrink: 0 }}>{sending ? "…" : "Envoyer"}</button>
+            <button onClick={submit} disabled={!text.trim()} style={{ padding: "8px 14px", borderRadius: 20, background: text.trim() ? ORANGE_DIM : "#111", border: `1px solid ${text.trim() ? ORANGE_BORDER : "#222"}`, color: text.trim() ? ORANGE : "#888888", fontSize: 12, cursor: text.trim() ? "pointer" : "default", flexShrink: 0 }}>{sending ? "…" : "Envoyer"}</button>
           </div>}
         </div>
       )}

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { Spinner } from "../components/ui.jsx";
 import { ORANGE, ORANGE_BORDER, ORANGE_DIM } from "../constants/theme.js";
 import { supabase } from "../lib/supabase.js";
 import { scrollTopOnMount } from "../lib/dom.js";
+import { ListSkeleton } from "../components/Skeleton.jsx";
 
 // ─── FOLLOW LIST PAGE ─────────────────────────────────────────────────────────
 export function FollowListPage({ title, userId, type, currentUserId, onViewProfile }) {
@@ -52,10 +52,10 @@ export function FollowListPage({ title, userId, type, currentUserId, onViewProfi
     <div ref={scrollTopOnMount} style={{ position: "fixed", inset: 0, background: "#080808", zIndex: 920, overflowY: "auto", paddingBottom: 100, maxWidth: 440, margin: "0 auto" }}>
       <div style={{ padding: "52px 20px 16px" }}>
         <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>{title}</div>
-        <div style={{ fontSize: 12, color: "#555", marginTop: 2 }}>{users.length} {type === "followers" ? "abonné" : "abonnement"}{users.length !== 1 ? "s" : ""}</div>
+        <div style={{ fontSize: 12, color: "#939393", marginTop: 2 }}>{users.length} {type === "followers" ? "abonné" : "abonnement"}{users.length !== 1 ? "s" : ""}</div>
       </div>
-      {loading ? <Spinner /> : users.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "60px 20px", color: "#333", fontSize: 14 }}>Aucun {type === "followers" ? "abonné" : "abonnement"} pour l'instant</div>
+      {loading ? <ListSkeleton rows={4} thumb="avatar" /> : users.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "60px 20px", color: "#808080", fontSize: 14 }}>Aucun {type === "followers" ? "abonné" : "abonnement"} pour l'instant</div>
       ) : (
         <div style={{ padding: "0 20px" }}>
           {users.map(u => (
@@ -65,10 +65,10 @@ export function FollowListPage({ title, userId, type, currentUserId, onViewProfi
               </div>
               <div onClick={() => onViewProfile(u.id)} style={{ flex: 1, cursor: "pointer" }}>
                 <div style={{ color: "#fff", fontWeight: 600, fontSize: 14 }}>{u.name}</div>
-                <div style={{ color: "#555", fontSize: 12 }}>@{u.pseudo} · {u.watched} séries vues</div>
+                <div style={{ color: "#939393", fontSize: 12 }}>@{u.pseudo} · {u.watched} séries vues</div>
               </div>
               {currentUserId && currentUserId !== u.id && (
-                <button onClick={() => toggleFollow(u.id)} style={{ padding: "7px 14px", borderRadius: 16, background: followingMap[u.id] ? "#1a1a1a" : ORANGE_DIM, border: "1px solid " + (followingMap[u.id] ? "#2a2a2a" : ORANGE_BORDER), color: followingMap[u.id] ? "#666" : ORANGE, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                <button onClick={() => toggleFollow(u.id)} style={{ padding: "7px 14px", borderRadius: 16, background: followingMap[u.id] ? "#1a1a1a" : ORANGE_DIM, border: "1px solid " + (followingMap[u.id] ? "#2a2a2a" : ORANGE_BORDER), color: followingMap[u.id] ? "#9e9e9e" : ORANGE, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
                   {followingMap[u.id] ? "Suivi ✓" : "Suivre"}
                 </button>
               )}
