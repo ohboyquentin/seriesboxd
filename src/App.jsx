@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { lazyPage } from "./components/lazyPage.jsx";
+import { Snackbar } from "./components/Snackbar.jsx";
 import { useBackButton } from "./hooks/useBackButton.js";
+import { PULL_THRESHOLD, usePullToRefresh } from "./hooks/usePullToRefresh.js";
 import { HexBadge } from "./components/HexBadge.jsx";
 import { ContinueWatchingSection, HomeSection, PopularWithFriends } from "./components/HomeSections.jsx";
 import { GenreDonut, RatingBars } from "./components/charts.jsx";
@@ -19,7 +21,7 @@ import { deleteMyAccount, downloadJson, exportMyData } from "./lib/account.js";
 import { countUnread, fetchNotifications, markAllRead } from "./lib/notifications.js";
 import { loadSavedData, persistData } from "./lib/storage.js";
 import { OPENED_FROM_RECOVERY_LINK, supabase } from "./lib/supabase.js";
-import { adaptShow, tmdbViaClaude } from "./lib/tmdb.js";
+import { adaptShow, clearTmdbMemoryCache, tmdbViaClaude } from "./lib/tmdb.js";
 import { AuthScreen } from "./pages/AuthScreen.jsx";
 import { NewPasswordScreen } from "./pages/NewPasswordScreen.jsx";
 import { Onboarding } from "./pages/Onboarding.jsx";
@@ -110,6 +112,12 @@ export default function SeriesBoxd() {
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  // Bandeau temporaire en bas (« Annuler », « Cocher aussi les épisodes précédents ? »…)
+  const [snackbar, setSnackbar] = useState(null);
+  const showSnackbar = useCallback((opts) => setSnackbar({ ...opts, id: Date.now() }), []);
+  const closeSnackbar = useCallback(() => setSnackbar(null), []);
+  const unwatchedDatesRef = useRef({}); // date « vue » d'une série retirée, pour pouvoir annuler
+  const [refreshKey, setRefreshKey] = useState(0); // « tirer pour actualiser » : recharge les sections
   const [accountDeleted, setAccountDeleted] = useState(false);    // message après suppression du compte
 
   // ─── Calcul automatique des badges ───────────────────────────────────────────
@@ -301,7 +309,7 @@ export default function SeriesBoxd() {
       if (!cancelled) setFriendsActivityLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [authUserId, followingKey]);
+  }, [authUserId, followingKey, refreshKey]);
 
   const addActivity = (type, label, extra = {}) => {
     setActivityLog(prev => [{
@@ -324,6 +332,7 @@ export default function SeriesBoxd() {
     });
   };
   const handleMarkWatched = (id, seriesData, seasonsData) => {
+    if (library.find(s => s.tmdbId === id)?.watched) unwatchedDatesRef.current[id] = watchHistory[id];
     setLibrary(prev => {
       const exists = prev.find(s => s.tmdbId === id);
       const base = exists ? prev : [...prev, { ...seriesData, tmdbId: id }];
@@ -386,6 +395,23 @@ export default function SeriesBoxd() {
     try { setMyReviews(await fetchUserReviews(authUserId)); }
     catch (e) { console.warn("Mes critiques :", e.message); }
   }, [authUserId]);
+  // Annulation : remet une série « vue » et/ou ses épisodes cochés dans l'état d'avant
+  const restoreSeries = (id, eps, { watched = false } = {}) => {
+    if (watched) {
+      setLibrary(prev => prev.map(s => s.tmdbId === id ? { ...s, watched: true } : s));
+      setWatchHistory(prev => ({ ...prev, [id]: unwatchedDatesRef.current[id] || new Date().toISOString().slice(0, 10) }));
+    }
+    setWatchedEpisodes(prev => ({ ...prev, [id]: eps }));
+  };
+  // « J'ai vu jusqu'ici » : coche des épisodes supplémentaires
+  const checkEpisodes = (id, keys) => {
+    setWatchedEpisodes(prev => {
+      const cur = { ...(prev[id] || {}) };
+      keys.forEach(k => { cur[k] = true; });
+      return { ...prev, [id]: cur };
+    });
+  };
+
   const handleSeriesMetaLoaded = (tmdbId, meta) => {
     setLibrary(prev => prev.map(s => s.tmdbId === tmdbId ? { ...s, ...meta } : s));
   };
@@ -512,6 +538,14 @@ export default function SeriesBoxd() {
     }
   };
 
+  // ── Tirer pour actualiser (Accueil et Journal) ──────────────────────────────
+  const { pull, refreshing } = usePullToRefresh(mainScrollRef, async () => {
+    clearTmdbMemoryCache();
+    setRefreshKey(k => k + 1);
+    if (authUserId) countUnread(authUserId).then(setUnreadCount).catch(() => {});
+    await new Promise(r => setTimeout(r, 700)); // laisse l'indicateur visible le temps du rechargement
+  }, tab === "home" || tab === "diary");
+
   // ── Bouton retour / geste « glisser pour revenir » ──────────────────────────
   // Chaque écran ou fenêtre ouvert(e) a son entrée dans l'historique du navigateur :
   // « retour » ferme le dernier ouvert au lieu de quitter l'app.
@@ -575,7 +609,7 @@ export default function SeriesBoxd() {
       `}</style>
 
       <div style={{ width: "100%", maxWidth: 440, position: "relative", height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        {detailSeries && <SeriesDetailPage series={detailSeries} library={library} onClose={() => setDetailSeries(null)} onRate={handleRate} onMarkWatched={handleMarkWatched} onToggleWatchlist={handleToggleWatchlist} watchHistory={watchHistory} onReviewsChanged={reloadMyReviews} onActivity={addActivity} watchedEpisodes={watchedEpisodes[detailSeries?.tmdbId] || {}} rewatchData={rewatchCounts[detailSeries?.tmdbId] || null} onRewatch={(title) => askConfirm('Veux-tu ajouter un rewatch pour ' + title + ' ?', () => handleRewatch(detailSeries.tmdbId, title), { title: 'Rewatch', confirmLabel: 'Confirmer', danger: false })} onAskConfirm={askConfirm} onSeriesMetaLoaded={handleSeriesMetaLoaded} onEpPopup={(ep, seasonN) => setEpPopup({ ep, seasonN, tmdbId: detailSeries?.tmdbId })} friendsData={friendsActivity.filter(f => f.series?.tmdbId === detailSeries?.tmdbId)} currentUserId={authUser?.id} onWatchedEpisodesChange={(eps) => {
+        {detailSeries && <SeriesDetailPage series={detailSeries} library={library} onClose={() => setDetailSeries(null)} onRate={handleRate} onMarkWatched={handleMarkWatched} onSnackbar={showSnackbar} onRestoreSeries={restoreSeries} onCheckEpisodes={checkEpisodes} onToggleWatchlist={handleToggleWatchlist} watchHistory={watchHistory} onReviewsChanged={reloadMyReviews} onActivity={addActivity} watchedEpisodes={watchedEpisodes[detailSeries?.tmdbId] || {}} rewatchData={rewatchCounts[detailSeries?.tmdbId] || null} onRewatch={(title) => askConfirm('Veux-tu ajouter un rewatch pour ' + title + ' ?', () => handleRewatch(detailSeries.tmdbId, title), { title: 'Rewatch', confirmLabel: 'Confirmer', danger: false })} onAskConfirm={askConfirm} onSeriesMetaLoaded={handleSeriesMetaLoaded} onEpPopup={(ep, seasonN) => setEpPopup({ ep, seasonN, tmdbId: detailSeries?.tmdbId })} friendsData={friendsActivity.filter(f => f.series?.tmdbId === detailSeries?.tmdbId)} currentUserId={authUser?.id} onWatchedEpisodesChange={(eps) => {
           setWatchedEpisodes(prev => ({ ...prev, [detailSeries.tmdbId]: eps }));
           // Auto-ajouter à la library si pas encore présente et qu'on coche un épisode
           const hasAny = Object.values(eps).some(Boolean);
@@ -616,16 +650,26 @@ export default function SeriesBoxd() {
         )}  
         </div>
 
-        <div ref={mainScrollRef} style={{ flex: 1, overflowY: "auto", paddingBottom: 90, paddingTop: 96 }}>
+        <div ref={mainScrollRef} style={{ flex: 1, overflowY: "auto", paddingBottom: 90, paddingTop: 96, overscrollBehaviorY: "contain" }}>
+          {/* Indicateur « tirer pour actualiser » */}
+          {(pull > 0 || refreshing) && (
+            <div aria-hidden="true" style={{ height: refreshing ? 48 : pull, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", transition: refreshing ? "height .2s" : "none" }}>
+              <style>{"@keyframes sbx-ptr-spin{to{transform:rotate(360deg)}}"}</style>
+              <div style={{ width: 30, height: 30, borderRadius: "50%", background: "#151515", border: "1px solid #2a2a2a", display: "flex", alignItems: "center", justifyContent: "center",
+                color: refreshing || pull >= PULL_THRESHOLD ? ORANGE : "#888888", fontSize: 16,
+                transform: refreshing ? undefined : `rotate(${Math.round((pull / PULL_THRESHOLD) * 270)}deg)`,
+                animation: refreshing ? "sbx-ptr-spin .8s linear infinite" : "none" }}>↻</div>
+            </div>
+          )}
 
           {/* HOME */}
           {tab === "home" && (
             <div style={{ paddingTop: 16 }}>
 
               <ContinueWatchingSection library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⏳ En cours de visionnage", inProgressList: library.filter(s => { const eps = watchedEpisodes[s.tmdbId]; return eps && Object.values(eps).some(Boolean) && !s.watched; }) })} />
-              <HomeSection title="🔥 Populaires cette semaine" endpoint="/trending/tv/week" onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "🔥 Populaires cette semaine", endpoint: "/trending/tv/week" })} />
-              <HomeSection title="⭐ Les mieux notées"  endpoint="/tv/top_rated"     onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⭐ Les mieux notées", endpoint: "/tv/top_rated" })} />
-              <HomeSection title="📡 Nouveautés"        endpoint="/tv/on_the_air"    onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "📡 Nouveautés", endpoint: "/tv/on_the_air" })} />
+              <HomeSection key={`pop-${refreshKey}`} title="🔥 Populaires cette semaine" endpoint="/trending/tv/week" onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "🔥 Populaires cette semaine", endpoint: "/trending/tv/week" })} />
+              <HomeSection key={`top-${refreshKey}`} title="⭐ Les mieux notées"  endpoint="/tv/top_rated"     onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⭐ Les mieux notées", endpoint: "/tv/top_rated" })} />
+              <HomeSection key={`new-${refreshKey}`} title="📡 Nouveautés"        endpoint="/tv/on_the_air"    onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "📡 Nouveautés", endpoint: "/tv/on_the_air" })} />
               <PopularWithFriends friendsActivity={friendsActivity} followingIds={followingIds} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "👥 Populaires chez tes amis", inProgressList: friendsActivity.reduce((acc, a) => { if (a.series && !acc.find(s => s.tmdbId === a.series.tmdbId)) { const { watched, userRating, inWatchlist, ...clean } = a.series; acc.push(clean); } return acc; }, []) })} />
             </div>
           )}
@@ -967,6 +1011,7 @@ export default function SeriesBoxd() {
           onExportData={async () => downloadJson(`seriesboxd-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`, await exportMyData(authUserId))}
           onDeleteAccount={async () => { await deleteMyAccount(authUserId); setAccountDeleted(true); setShowSettingsPage(false); }}
           onOpenPrivacy={() => setShowPrivacy(true)} />}
+        <Snackbar snackbar={snackbar} onClose={closeSnackbar} />
         {showPrivacy && <PrivacyPage onClose={() => setShowPrivacy(false)} />}
         {showNotifications && <NotificationsPage notifications={notifications} loading={notificationsLoading} onClose={() => setShowNotifications(false)} onOpenNotification={openNotification} />}
         {seeAllPage && <SeeAllPage title={seeAllPage.title} endpoint={seeAllPage.endpoint} inProgressList={seeAllPage.inProgressList} onOpen={(s) => openSeries(s)} onClose={() => setSeeAllPage(null)} />}

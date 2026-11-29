@@ -50,6 +50,9 @@ function storeTmdbCache(cacheKey, data, ts) {
 // Cache mémoire (session) — vidé au refresh
 const _memCache = new Map();
 
+// « Tirer pour actualiser » : oublie les réponses gardées en mémoire pour recharger du neuf
+export function clearTmdbMemoryCache() { _memCache.clear(); }
+
 // Durées de cache par type d'endpoint (en millisecondes)
 const CACHE_TTL = {
   "/trending":  5  * 60 * 1000,  // 5 min  — change souvent

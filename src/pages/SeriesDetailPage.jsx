@@ -4,12 +4,13 @@ import { ErrorState, StarRating } from "../components/ui.jsx";
 import { ORANGE, ORANGE_BORDER, ORANGE_DIM } from "../constants/theme.js";
 import { initialOf } from "../lib/format.js";
 import { addReviewComment, createReview, fetchSeriesReviews, setReviewLike } from "../lib/reviews.js";
+import { previousUncheckedKeys } from "../lib/episodes.js";
 import { GENRE_MAP, IMG, backdropUrl, tmdbStatus, tmdbViaClaude } from "../lib/tmdb.js";
 import { DetailSkeleton } from "../components/Skeleton.jsx";
 
 // ─── SERIES DETAIL PAGE ───────────────────────────────────────────────────────
 
-export function SeriesDetailPage({ series, library = [], onClose, onRate, onMarkWatched, onToggleWatchlist, onReviewsChanged, onActivity, watchedEpisodes: initialWatchedEps = {}, onWatchedEpisodesChange, onOpen, rewatchData, onRewatch, onAskConfirm, onSeriesMetaLoaded, onEpPopup, friendsData = [], currentUserId }) {
+export function SeriesDetailPage({ series, library = [], onClose, onRate, onMarkWatched, onToggleWatchlist, onReviewsChanged, onActivity, onSnackbar, onRestoreSeries, onCheckEpisodes, watchedEpisodes: initialWatchedEps = {}, onWatchedEpisodesChange, onOpen, rewatchData, onRewatch, onAskConfirm, onSeriesMetaLoaded, onEpPopup, friendsData = [], currentUserId }) {
   const liveSeries = library.find(s => s.tmdbId === series.tmdbId) || series;
   const [detailTab, setDetailTab] = useState(series._tab || "info");
   const [openSeason, setOpenSeason] = useState(1);
@@ -44,6 +45,19 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
 
   const toggleEpisode = (seasonN, epN) => {
     const key = epKey(seasonN, epN);
+    if (!watchedEps[key]) {
+      const before = previousUncheckedKeys(seasons, watchedEps, seasonN, epN);
+      if (before.length > 0) {
+        onSnackbar?.({
+          message: before.length === 1 ? "Cocher aussi l'épisode précédent ?" : `Cocher aussi les ${before.length} épisodes précédents ?`,
+          actionLabel: "Oui",
+          onAction: () => {
+            setWatchedEps(prev => { const next = { ...prev }; before.forEach(k => { next[k] = true; }); return next; });
+            onCheckEpisodes?.(series.tmdbId, before); // si la fiche a été fermée entre-temps
+          },
+        });
+      }
+    }
     setWatchedEps(prev => {
       const next = { ...prev, [key]: !prev[key] };
       const season = seasons.find(s => s.n === seasonN);
@@ -65,6 +79,13 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
     const season = seasons.find(s => s.n === seasonN);
     if (!season) return;
     const allWatched = season.episodes.every(ep => watchedEps[epKey(seasonN, ep.ep)]);
+    if (allWatched) {
+      const snapshot = watchedEps;
+      onSnackbar?.({
+        message: `Saison ${seasonN} décochée`,
+        onAction: () => { setWatchedEps(snapshot); onRestoreSeries?.(series.tmdbId, snapshot); },
+      });
+    }
     setWatchedEps(prev => {
       const next = { ...prev };
       season.episodes.forEach(ep => { next[epKey(seasonN, ep.ep)] = !allWatched; });
@@ -257,7 +278,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
             <span style={{ fontSize: 14 }}>↺</span>
             <span>{rewatchData ? "×" + rewatchData.count : "Rewatch"}</span>
           </button>
-          <button onClick={() => { const isNow = !liveSeries.watched; if (isNow && seasons.length > 0) { const a = {}; seasons.forEach(s => s.episodes.forEach(ep => { a[epKey(s.n, ep.ep)] = true; })); setWatchedEps(a); } else if (!isNow) setWatchedEps({}); onMarkWatched(series.tmdbId, series, seasons); }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.watched ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.watched ? ORANGE_BORDER : "#222"), color: liveSeries.watched ? ORANGE : "#808080", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+          <button onClick={() => { const isNow = !liveSeries.watched; if (isNow && seasons.length > 0) { const a = {}; seasons.forEach(s => s.episodes.forEach(ep => { a[epKey(s.n, ep.ep)] = true; })); setWatchedEps(a); } else if (!isNow) { const snapshot = watchedEps; setWatchedEps({}); onSnackbar?.({ message: `${liveSeries.title || series.title} retirée des séries vues`, onAction: () => { setWatchedEps(snapshot); onRestoreSeries?.(series.tmdbId, snapshot, { watched: true }); } }); } onMarkWatched(series.tmdbId, series, seasons); }} style={{ flex: 1, padding: "8px 0", borderRadius: 12, background: liveSeries.watched ? ORANGE_DIM : "#111", border: "1px solid " + (liveSeries.watched ? ORANGE_BORDER : "#222"), color: liveSeries.watched ? ORANGE : "#808080", fontSize: 11, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 14 }}>👁</span>
             <span>{liveSeries.watched ? "Vu ✓" : "Marquer vu"}</span>
           </button>

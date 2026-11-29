@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
 
-    <!-- Viewport mobile strict -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <!-- Viewport mobile (zoom à deux doigts autorisé, pour l'accessibilité) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Titre & description -->
     <title>SeriesBoxd</title>
@@ -38,6 +38,9 @@
     <!-- Empêche le tap highlight sur iOS -->
     <style>
       * { -webkit-tap-highlight-color: transparent; }
+      /* Zoom autorisé : sur iPhone, un champ en dessous de 16px déclenche un zoom automatique
+         dès qu'on le touche. On garde donc tous les champs à 16px sur les écrans tactiles. */
+      @media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
       body { background: #080808; margin: 0; }
     </style>
   </head>
