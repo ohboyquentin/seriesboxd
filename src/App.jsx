@@ -44,6 +44,7 @@ const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.jsx"), "PrivacyPa
 const NotificationsPage = lazyPage(() => import("./pages/NotificationsPage.jsx"), "NotificationsPage");
 const RecapPage = lazyPage(() => import("./pages/RecapPage.jsx"), "RecapPage");
 const ImportPage = lazyPage(() => import("./pages/ImportPage.jsx"), "ImportPage");
+const TonightPage = lazyPage(() => import("./pages/TonightPage.jsx"), "TonightPage");
 const TVShowsPage = lazyPage(() => import("./pages/TVShowsPage.jsx"), "TVShowsPage");
 const TagsPage = lazyPage(() => import("./pages/TagsPage.jsx"), "TagsPage");
 const UpcomingPage = lazyPage(() => import("./pages/UpcomingPage.jsx"), "UpcomingPage");
@@ -117,6 +118,7 @@ export default function SeriesBoxd() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showRecap, setShowRecap] = useState(false);      // récap annuel « Ton année en séries »
   const [showImport, setShowImport] = useState(false);    // import depuis TV Time
+  const [showTonight, setShowTonight] = useState(false);  // « Que regarder ce soir ? »
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -171,6 +173,7 @@ export default function SeriesBoxd() {
     setShowNotifications(false);
     setShowRecap(false);
     setShowImport(false);
+    setShowTonight(false);
     setEpPopup(null);
     setConfirm(null);
     setTab("home");
@@ -620,6 +623,7 @@ export default function SeriesBoxd() {
     showNotifications && { key: "notifs",     close: () => setShowNotifications(false) },
     showRecap         && { key: "recap",      close: () => setShowRecap(false) },
     showImport        && { key: "import",     close: () => setShowImport(false) },
+    showTonight       && { key: "tonight",    close: () => setShowTonight(false) },
   ].filter(Boolean));
 
   if (!authReady || (authUser && !dataLoaded)) return (
@@ -736,6 +740,11 @@ export default function SeriesBoxd() {
                   <div style={{ color: ORANGE, fontSize: 18 }}>→</div>
                 </div>
               )}
+              <div onClick={() => setShowTonight(true)} role="button" style={{ margin: "0 20px 22px", padding: "12px 16px", borderRadius: 14, cursor: "pointer", background: "#111", border: "1px solid #1e1e1e", display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ fontSize: 20 }}>🎲</div>
+                <div style={{ flex: 1, color: "#fff", fontSize: 14, fontWeight: 600 }}>Que regarder ce soir ?</div>
+                <div style={{ color: ORANGE, fontSize: 18 }}>→</div>
+              </div>
               <ContinueWatchingSection library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⏳ En cours de visionnage", inProgressList: library.filter(s => isInProgress(s, watchedEpisodes)) })} />
               <HomeSection key={`pop-${refreshKey}`} title="🔥 Populaires cette semaine" endpoint="/trending/tv/week" onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "🔥 Populaires cette semaine", endpoint: "/trending/tv/week" })} />
               <HomeSection key={`top-${refreshKey}`} title="⭐ Les mieux notées"  endpoint="/tv/top_rated"     onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⭐ Les mieux notées", endpoint: "/tv/top_rated" })} />
@@ -1087,6 +1096,7 @@ export default function SeriesBoxd() {
           onOpenImport={() => { setShowSettingsPage(false); setShowImport(true); }} />}
         <Snackbar snackbar={snackbar} onClose={closeSnackbar} />
         {showPrivacy && <PrivacyPage onClose={() => setShowPrivacy(false)} />}
+        {showTonight && <TonightPage library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} onOpen={openSeries} onClose={() => setShowTonight(false)} />}
         {showImport && <ImportPage onImport={handleImport} onClose={() => setShowImport(false)} />}
         {showRecap && <RecapPage year={recapYearFor()} library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} watchHistory={watchHistory} reviews={myReviews} userName={user.name} onClose={() => setShowRecap(false)} />}
         {showNotifications && <NotificationsPage notifications={notifications} loading={notificationsLoading} onClose={() => setShowNotifications(false)} onOpenNotification={openNotification} />}
@@ -1430,7 +1440,7 @@ export default function SeriesBoxd() {
         {/* Bottom Nav */}
         <div style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 440, background: "rgba(8,8,8,.96)", backdropFilter: "blur(20px)", borderTop: "1px solid #1a1a1a", display: "flex", padding: "8px 0 24px", zIndex: 1000 }}>
           {tabs.map(t => { const active = tab===t.id; return (
-            <button key={t.id} onClick={() => { setTab(t.id); setShowWatchlistPage(false); setShowTVShowsPage(false); setShowUpcomingPage(false); setShowListsPage(false); setShowBadgesPage(false); setShowReviewsPage(false); setShowTagsPage(false); setShowCreateList(false); setViewingList(null); setDetailSeries(null); setSeeAllPage(null); setShowSettingsPage(false); setViewingProfile(null); setShowFollowersPage(false); setShowFollowingPage(false); }} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, background: "none", border: "none", cursor: "pointer", padding: "6px 0" }}>
+            <button key={t.id} onClick={() => { setTab(t.id); setShowWatchlistPage(false); setShowTVShowsPage(false); setShowUpcomingPage(false); setShowTonight(false); setShowListsPage(false); setShowBadgesPage(false); setShowReviewsPage(false); setShowTagsPage(false); setShowCreateList(false); setViewingList(null); setDetailSeries(null); setSeeAllPage(null); setShowSettingsPage(false); setViewingProfile(null); setShowFollowersPage(false); setShowFollowingPage(false); }} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, background: "none", border: "none", cursor: "pointer", padding: "6px 0" }}>
               {NAV_ICONS[t.id]?.(active)}
               <span style={{ fontSize: 9, color: active?ORANGE:"#888888", fontWeight: active?600:400, letterSpacing: ".04em", textTransform: "uppercase" }}>{t.label}</span>
             </button>
