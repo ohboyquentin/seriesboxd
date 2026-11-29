@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { ErrorState, PosterCard, Spinner } from "../components/ui.jsx";
 import { ORANGE } from "../constants/theme.js";
 import { adaptShow, tmdbViaClaude } from "../lib/tmdb.js";
+import { PosterGridSkeleton } from "../components/Skeleton.jsx";
 
 // ─── SEE ALL PAGE ─────────────────────────────────────────────────────────────
 
@@ -63,7 +64,7 @@ export function SeeAllPage({ title, endpoint, inProgressList, onOpen, onClose })
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>{title}</div>
           {list.length > 0 && !loading && (
-            <div style={{ fontSize: 11, color: "#444", marginTop: 2 }}>
+            <div style={{ fontSize: 11, color: "#888888", marginTop: 2 }}>
               {list.length} série{list.length > 1 ? "s" : ""}{hasMore ? " · scroll pour en voir plus" : ""}
             </div>
           )}
@@ -72,11 +73,11 @@ export function SeeAllPage({ title, endpoint, inProgressList, onOpen, onClose })
 
       {/* Content */}
       {loading ? (
-        <div style={{ display: "flex", justifyContent: "center", paddingTop: 60 }}><Spinner size={24} /></div>
+        <PosterGridSkeleton />
       ) : error && items.length === 0 ? (
         <ErrorState message="Impossible de charger les séries" onRetry={() => loadPage(1)} />
       ) : list.length === 0 ? (
-        <div style={{ textAlign: "center", color: "#444", fontSize: 14, paddingTop: 60 }}>Aucune série à afficher</div>
+        <div style={{ textAlign: "center", color: "#888888", fontSize: 14, paddingTop: 60 }}>Aucune série à afficher</div>
       ) : (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, padding: "0 20px" }}>
@@ -92,7 +93,7 @@ export function SeeAllPage({ title, endpoint, inProgressList, onOpen, onClose })
                   : s._hasReview
                     ? <div style={{ marginTop: 2 }}><span style={{ fontSize: 10 }}>💬</span></div>
                     : s.rating && !s._hideRating
-                      ? <div style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 2 }}><span style={{ color: ORANGE, fontSize: 9 }}>★</span><span style={{ color: "#555", fontSize: 10 }}>{s.rating}</span></div>
+                      ? <div style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 2 }}><span style={{ color: ORANGE, fontSize: 9 }}>★</span><span style={{ color: "#939393", fontSize: 10 }}>{s.rating}</span></div>
                       : null
                 }
               </div>
@@ -115,7 +116,7 @@ export function SeeAllPage({ title, endpoint, inProgressList, onOpen, onClose })
 
           {/* Fin de liste */}
           {!hasMore && list.length > 0 && endpoint && (
-            <div style={{ textAlign: "center", color: "#2a2a2a", fontSize: 12, padding: "28px 0" }}>
+            <div style={{ textAlign: "center", color: "#808080", fontSize: 12, padding: "28px 0" }}>
               — {list.length} séries chargées —
             </div>
           )}

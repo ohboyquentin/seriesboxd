@@ -54,7 +54,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
   };
 
   const inputStyle = { width: "100%", background: "#0e0e0e", border: "1px solid #222", borderRadius: 10, padding: "11px 14px", color: "#fff", fontSize: 14, outline: "none", boxSizing: "border-box" };
-  const labelStyle = { fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: 6, display: "block" };
+  const labelStyle = { fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: 6, display: "block" };
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "#080808", zIndex: 1000, overflowY: "auto", paddingBottom: 100, maxWidth: 440, margin: "0 auto" }}>
@@ -66,7 +66,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
           </div>
           <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>Modifier le profil</div>
         </div>
-        <button onClick={handleSave} disabled={!canSave} title={canSave ? "" : "Le nom doit contenir au moins 2 caractères"} style={{ background: canSave ? ORANGE : "#222", border: "none", borderRadius: 20, padding: "8px 20px", color: canSave ? "#fff" : "#555", fontSize: 13, fontWeight: 700, cursor: canSave ? "pointer" : "default" }}>Enregistrer</button>
+        <button onClick={handleSave} disabled={!canSave} title={canSave ? "" : "Le nom doit contenir au moins 2 caractères"} style={{ background: canSave ? ORANGE : "#222", border: "none", borderRadius: 20, padding: "8px 20px", color: canSave ? "#fff" : "#939393", fontSize: 13, fontWeight: 700, cursor: canSave ? "pointer" : "default" }}>Enregistrer</button>
       </div>
 
       <div style={{ padding: "28px 20px", display: "flex", flexDirection: "column", gap: 24 }}>
@@ -86,7 +86,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
             </div>
           </div>
           <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleAvatar} />
-          <div style={{ fontSize: 12, color: "#444" }}>Appuie pour changer la photo</div>
+          <div style={{ fontSize: 12, color: "#888888" }}>Appuie pour changer la photo</div>
         </div>
 
         {/* Nom complet */}
@@ -99,7 +99,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
         <div>
           <label style={labelStyle}>Pseudo</label>
           <div style={{ position: "relative" }}>
-            <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "#444", fontSize: 14 }}>@</span>
+            <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "#888888", fontSize: 14 }}>@</span>
             <input value={pseudo} onChange={e => setPseudo(e.target.value.replace(/\s/g, ""))} placeholder="pseudo" style={{ ...inputStyle, paddingLeft: 28 }} />
           </div>
         </div>
@@ -108,7 +108,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
         <div>
           <label style={labelStyle}>Bio</label>
           <textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="Parle de toi en quelques mots..." maxLength={150} rows={3} style={{ ...inputStyle, resize: "none", lineHeight: 1.5 }} />
-          <div style={{ textAlign: "right", fontSize: 11, color: "#333", marginTop: 4 }}>{bio.length}/150</div>
+          <div style={{ textAlign: "right", fontSize: 11, color: "#808080", marginTop: 4 }}>{bio.length}/150</div>
         </div>
 
         {/* Location */}
@@ -126,12 +126,12 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
         {/* Genres favoris */}
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <label style={{ ...labelStyle, marginBottom: 0 }}>Genres favoris <span style={{ color: "#333" }}>(max 5)</span></label>
+            <label style={{ ...labelStyle, marginBottom: 0 }}>Genres favoris <span style={{ color: "#808080" }}>(max 5)</span></label>
             <span style={{ fontSize: 12, color: ORANGE, cursor: "pointer" }} onClick={() => setShowGenrePicker(v => !v)}>{showGenrePicker ? "Fermer" : "Modifier"}</span>
           </div>
           {/* Tags sélectionnés */}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: showGenrePicker ? 12 : 0 }}>
-            {genres.length === 0 && !showGenrePicker && <span style={{ fontSize: 13, color: "#333" }}>Aucun genre sélectionné</span>}
+            {genres.length === 0 && !showGenrePicker && <span style={{ fontSize: 13, color: "#808080" }}>Aucun genre sélectionné</span>}
             {genres.map(g => (
               <span key={g} onClick={() => toggleGenre(g)} style={{ background: "#1a1a1a", border: `1px solid ${ORANGE}55`, color: ORANGE, fontSize: 12, padding: "5px 12px", borderRadius: 20, cursor: "pointer" }}>
                 {g} ×
@@ -144,7 +144,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
               {ALL_GENRES.map(g => {
                 const sel = genres.includes(g);
                 return (
-                  <span key={g} onClick={() => toggleGenre(g)} style={{ background: sel ? "#1a1a1a" : "#0e0e0e", border: `1px solid ${sel ? ORANGE : "#222"}`, color: sel ? ORANGE : "#555", fontSize: 12, padding: "5px 12px", borderRadius: 20, cursor: genres.length >= 5 && !sel ? "default" : "pointer", opacity: genres.length >= 5 && !sel ? 0.4 : 1 }}>
+                  <span key={g} onClick={() => toggleGenre(g)} style={{ background: sel ? "#1a1a1a" : "#0e0e0e", border: `1px solid ${sel ? ORANGE : "#222"}`, color: sel ? ORANGE : "#939393", fontSize: 12, padding: "5px 12px", borderRadius: 20, cursor: genres.length >= 5 && !sel ? "default" : "pointer", opacity: genres.length >= 5 && !sel ? 0.4 : 1 }}>
                     {g}
                   </span>
                 );
@@ -156,7 +156,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
         {/* Séries favorites */}
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <label style={{ ...labelStyle, marginBottom: 0 }}>Séries favorites <span style={{ color: "#333" }}>(max 4)</span></label>
+            <label style={{ ...labelStyle, marginBottom: 0 }}>Séries favorites <span style={{ color: "#808080" }}>(max 4)</span></label>
             <span style={{ fontSize: 12, color: ORANGE, cursor: "pointer" }} onClick={() => setShowShowPicker(v => !v)}>{showShowPicker ? "Fermer" : "Modifier"}</span>
           </div>
           {/* Affiché */}
@@ -171,7 +171,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
                       : <span style={{ fontSize: 20, opacity: 0.15 }}>+</span>
                     }
                   </div>
-                  {s && <div style={{ fontSize: 9, color: "#444", marginTop: 4, textAlign: "center", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{s.title}</div>}
+                  {s && <div style={{ fontSize: 9, color: "#888888", marginTop: 4, textAlign: "center", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{s.title}</div>}
                 </div>
               );
             })}
@@ -179,7 +179,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
           {/* Picker : séries vues */}
           {showShowPicker && (
             <div style={{ marginTop: 12 }}>
-              <div style={{ fontSize: 11, color: "#444", marginBottom: 8 }}>Sélectionne parmi tes séries vues</div>
+              <div style={{ fontSize: 11, color: "#888888", marginBottom: 8 }}>Sélectionne parmi tes séries vues</div>
               <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
                 {watched.map(s => {
                   const sel = favShows.find(x => x.tmdbId === s.tmdbId);
@@ -188,7 +188,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
                       <div style={{ width: 70, height: 105, borderRadius: 10, overflow: "hidden", background: "#0e0e0e", border: sel ? `2px solid ${ORANGE}` : "none" }}>
                         {s.poster ? <img src={s.poster} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>📺</div>}
                       </div>
-                      <div style={{ fontSize: 9, color: sel ? ORANGE : "#444", marginTop: 4, textAlign: "center", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{s.title}</div>
+                      <div style={{ fontSize: 9, color: sel ? ORANGE : "#888888", marginTop: 4, textAlign: "center", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{s.title}</div>
                     </div>
                   );
                 })}
@@ -201,8 +201,8 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
 
       {/* Section Compte */}
       <div style={{ padding: "0 20px 60px" }}>
-        <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 12 }}>Compte</div>
-        <div style={{ background: "#111", borderRadius: 12, padding: "12px 16px", fontSize: 13, color: "#555", marginBottom: 12 }}>
+        <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 12 }}>Compte</div>
+        <div style={{ background: "#111", borderRadius: 12, padding: "12px 16px", fontSize: 13, color: "#939393", marginBottom: 12 }}>
           Connecté en tant que <span style={{ color: "#aaa" }}>{authEmail}</span>
         </div>
         <button onClick={onChangePassword} style={{ width: "100%", padding: "13px 16px", background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, color: "#ddd", fontSize: 14, fontWeight: 600, cursor: "pointer", marginBottom: 10 }}>
@@ -213,7 +213,7 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
         </button>
 
         {/* Données personnelles (RGPD) */}
-        <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".08em", margin: "28px 0 12px" }}>Mes données</div>
+        <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", margin: "28px 0 12px" }}>Mes données</div>
         <button onClick={handleExport} disabled={exporting} style={{ width: "100%", padding: "13px 16px", background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, color: "#ddd", fontSize: 14, fontWeight: 600, cursor: exporting ? "default" : "pointer", marginBottom: 10 }}>
           {exporting ? "Préparation du fichier…" : "⬇️ Télécharger mes données"}
         </button>
@@ -261,7 +261,7 @@ function DeleteAccountDialog({ onCancel, onConfirm }) {
           épisodes, notes, listes, badges, critiques, commentaires, « j'aime » et abonnements.
           <b style={{ color: "#f87171" }}> C'est irréversible.</b> Pense à télécharger tes données avant si tu veux les garder.
         </div>
-        <div style={{ fontSize: 12, color: "#777", marginBottom: 8 }}>Pour confirmer, tape <b style={{ color: "#ddd" }}>{CONFIRM_WORD}</b> :</div>
+        <div style={{ fontSize: 12, color: "#808080", marginBottom: 8 }}>Pour confirmer, tape <b style={{ color: "#ddd" }}>{CONFIRM_WORD}</b> :</div>
         <input value={typed} onChange={e => setTyped(e.target.value)} placeholder={CONFIRM_WORD} autoCapitalize="characters" autoComplete="off"
           style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", background: "#0a0a0a", border: "1px solid #2a2a2a", borderRadius: 10, color: "#fff", fontSize: 15, outline: "none", marginBottom: 14 }} />
         {error && <div style={{ color: "#f87171", fontSize: 12, marginBottom: 12 }}>{error}</div>}

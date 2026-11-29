@@ -8,3 +8,5 @@ export const ALL_PLATFORMS = [
   { id: "15",   name: "Hulu",        logo: "H", color: "#1CE783" },
 ];
 export const profileNavItems = ["TV Shows", "À venir", "Badges", "Reviews", "Lists", "Watchlist", "Tags", "Abonnements", "Abonnés"];
+// Libellés affichés (les identifiants ci-dessus servent dans le code et ne changent pas)
+export const profileNavLabels = { "TV Shows": "Séries vues", "Reviews": "Critiques", "Lists": "Listes" };

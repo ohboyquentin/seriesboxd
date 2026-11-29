@@ -2,7 +2,7 @@ import { ORANGE, ORANGE_DIM } from "../constants/theme.js";
 import { scrollTopOnMount } from "../lib/dom.js";
 import { formatRelativeTime, initialOf } from "../lib/format.js";
 import { notificationText } from "../lib/notifications.js";
-import { Spinner } from "../components/ui.jsx";
+import { ListSkeleton } from "../components/Skeleton.jsx";
 
 const ICON = { follow: "👤", review_like: "♥", review_comment: "💬", list_like: "♥" };
 
@@ -16,13 +16,13 @@ export function NotificationsPage({ notifications, loading, onClose, onOpenNotif
 
       <div style={{ padding: "12px 16px" }}>
         {loading && notifications.length === 0 && (
-          <div style={{ display: "flex", justifyContent: "center", padding: 40 }}><Spinner /></div>
+          <ListSkeleton rows={5} thumb="avatar" padding="0" />
         )}
         {!loading && notifications.length === 0 && (
-          <div style={{ textAlign: "center", padding: "60px 20px", color: "#444", fontSize: 14 }}>
+          <div style={{ textAlign: "center", padding: "60px 20px", color: "#888888", fontSize: 14 }}>
             <div style={{ fontSize: 36, marginBottom: 12 }}>🔔</div>
             Aucune notification pour l'instant.
-            <div style={{ fontSize: 12, color: "#333", marginTop: 6 }}>Tu recevras une notification quand quelqu'un te suit, aime ou commente tes critiques, ou aime tes listes.</div>
+            <div style={{ fontSize: 12, color: "#808080", marginTop: 6 }}>Tu recevras une notification quand quelqu'un te suit, aime ou commente tes critiques, ou aime tes listes.</div>
           </div>
         )}
         {notifications.map(n => (
@@ -40,7 +40,7 @@ export function NotificationsPage({ notifications, loading, onClose, onOpenNotif
             <div style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.45 }}>
               <span style={{ color: "#fff", fontWeight: 600 }}>{n.actor.name}</span>
               <span style={{ color: "#aaa" }}> {notificationText(n)}</span>
-              <div style={{ fontSize: 11, color: "#555", marginTop: 3 }}>{formatRelativeTime(n.createdAt)}</div>
+              <div style={{ fontSize: 11, color: "#939393", marginTop: 3 }}>{formatRelativeTime(n.createdAt)}</div>
             </div>
             {n.unread && <div style={{ width: 8, height: 8, borderRadius: "50%", background: ORANGE, flexShrink: 0 }} />}
           </div>

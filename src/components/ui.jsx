@@ -5,15 +5,15 @@ export function ErrorState({ message = "Impossible de charger les données", onR
   if (compact) return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", background: "#0e0e0e", border: "1px solid #1e1e1e", borderRadius: 12 }}>
       <span style={{ fontSize: 18 }}>⚠️</span>
-      <span style={{ fontSize: 12, color: "#555", flex: 1 }}>{message}</span>
+      <span style={{ fontSize: 12, color: "#939393", flex: 1 }}>{message}</span>
       {onRetry && <div onClick={onRetry} style={{ fontSize: 12, color: ORANGE, cursor: "pointer", whiteSpace: "nowrap" }}>Réessayer</div>}
     </div>
   );
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 20px", gap: 12, textAlign: "center" }}>
       <div style={{ fontSize: 36 }}>📡</div>
-      <div style={{ fontSize: 14, fontWeight: 600, color: "#666" }}>{message}</div>
-      <div style={{ fontSize: 12, color: "#333" }}>Vérifie ta connexion ou réessaie dans un moment</div>
+      <div style={{ fontSize: 14, fontWeight: 600, color: "#9e9e9e" }}>{message}</div>
+      <div style={{ fontSize: 12, color: "#808080" }}>Vérifie ta connexion ou réessaie dans un moment</div>
       {onRetry && (
         <button onClick={onRetry} style={{ marginTop: 8, background: "none", border: `1px solid ${ORANGE}`, borderRadius: 20, padding: "8px 20px", color: ORANGE, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
           🔄 Réessayer
@@ -62,7 +62,7 @@ export const StarRating = ({ value, onChange, size = 16 }) => {
             style={{ fontSize: size, cursor: onChange ? "pointer" : "default", lineHeight: 1, position: "relative", display: "inline-block" }}
           >
             {/* Étoile vide en fond */}
-            <span style={{ color: "#333" }}>★</span>
+            <span style={{ color: "#808080" }}>★</span>
             {/* Remplissage par-dessus */}
             {fill !== "empty" && (
               <span style={{
@@ -134,7 +134,7 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCance
         <div style={{ fontSize: 16, fontWeight: 600, color: "#fff", textAlign: "center", marginBottom: 8, fontFamily: "'Playfair Display',Georgia,serif" }}>
           {title || "Confirmer la suppression"}
         </div>
-        <div style={{ fontSize: 14, color: "#777", textAlign: "center", lineHeight: 1.6, marginBottom: 24 }}>
+        <div style={{ fontSize: 14, color: "#808080", textAlign: "center", lineHeight: 1.6, marginBottom: 24 }}>
           {message}
         </div>
         <div style={{ display: "flex", gap: 12 }}>

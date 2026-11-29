@@ -18,7 +18,7 @@ export function SimilarSeries({ tmdbId, onOpen }) {
   if (!loading && items.length === 0) return null;
   return (
     <div style={{ marginTop: 28 }}>
-      <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 14 }}>Tu pourrais aimer</div>
+      <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 14 }}>Tu pourrais aimer</div>
       {loading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "12px 0" }}>
           <div style={{ width: 20, height: 20, border: "2px solid #1a1a1a", borderTop: `2px solid ${ORANGE}`, borderRadius: "50%", animation: "spin .8s linear infinite" }} />

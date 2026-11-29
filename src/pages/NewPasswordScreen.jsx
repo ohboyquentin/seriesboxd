@@ -58,11 +58,11 @@ export function NewPasswordScreen({ mode = "change", onDone, onCancel }) {
               onChange={e => setConfirmPw(e.target.value)} onKeyDown={e => e.key==="Enter" && handle()} style={inputStyle} />
             {error && <div style={{ color:"#f87171", fontSize:13, textAlign:"center", background:"rgba(248,113,113,.1)", padding:"10px 14px", borderRadius:10 }}>{error}</div>}
             <button onClick={handle} disabled={loading}
-              style={{ padding:"14px", background:loading?"#222":ORANGE, border:"none", borderRadius:12, color:loading?"#555":"#000", fontSize:15, fontWeight:700, cursor:loading?"default":"pointer" }}>
+              style={{ padding:"14px", background:loading?"#222":ORANGE, border:"none", borderRadius:12, color:loading?"#939393":"#000", fontSize:15, fontWeight:700, cursor:loading?"default":"pointer" }}>
               {loading ? "..." : "Enregistrer"}
             </button>
             <button onClick={onCancel}
-              style={{ background:"none", border:"none", color:"#555", fontSize:13, cursor:"pointer", textAlign:"center" }}>
+              style={{ background:"none", border:"none", color:"#939393", fontSize:13, cursor:"pointer", textAlign:"center" }}>
               {mode === "recovery" ? "Plus tard" : "Annuler"}
             </button>
           </div>

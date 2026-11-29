@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { ErrorState, PosterCard, Spinner } from "./ui.jsx";
+import { ErrorState, PosterCard } from "./ui.jsx";
 import { ORANGE } from "../constants/theme.js";
 import { adaptShow, tmdbViaClaude } from "../lib/tmdb.js";
+import { PosterRowSkeleton } from "./Skeleton.jsx";
 
 // ─── HOME SECTION (live via Claude→TMDB) ──────────────────────────────────────
 
@@ -36,7 +37,7 @@ export function ContinueWatchingSection({ library, watchedEpisodes, onOpen, onSe
     <div style={{ marginBottom: 28 }}>
       {/* Header — identique à HomeSection */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "0 20px", marginBottom: 14 }}>
-        <div style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>⏳ Keep watching</div>
+        <div style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>⏳ En cours</div>
         <div onClick={onSeeAll} style={{ fontSize: 12, color: ORANGE, cursor: "pointer" }}>Tout voir</div>
       </div>
 
@@ -110,7 +111,7 @@ export function HomeSection({ title, endpoint, onOpen, onSeeAll }) {
         <div style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>{title}</div>
         <div onClick={onSeeAll} style={{ fontSize: 12, color: ORANGE, cursor: "pointer" }}>Tout voir</div>
       </div>
-      {loading && <div style={{ padding: "0 20px" }}><Spinner size={20} /></div>}
+      {loading && <PosterRowSkeleton />}
       {error && <div style={{ padding: "0 20px" }}><ErrorState message="Impossible de charger cette section" onRetry={load} compact /></div>}
       {!loading && !error && (
         <div style={{ display: "flex", gap: 12, padding: "0 20px", overflowX: "auto" }}>
@@ -156,11 +157,11 @@ export function PopularWithFriends({ friendsActivity, followingIds, onOpen, onSe
   return (
     <div style={{ marginBottom: 28 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "0 20px", marginBottom: 14 }}>
-        <div style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>👥 Popular with friends</div>
+        <div style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>👥 Populaires chez tes amis</div>
         {allItems.length > 0 && <div onClick={onSeeAll} style={{ fontSize: 12, color: ORANGE, cursor: "pointer" }}>Tout voir</div>}
       </div>
       {items.length === 0 ? (
-        <div style={{ padding: "0 20px", color: "#333", fontSize: 13 }}>Tes amis n'ont pas encore d'activité</div>
+        <div style={{ padding: "0 20px", color: "#808080", fontSize: 13 }}>Tes amis n'ont pas encore d'activité</div>
       ) : (
         <div style={{ display: "flex", gap: 12, padding: "0 20px", overflowX: "auto", WebkitOverflowScrolling: "touch", scrollbarWidth: "none" }}>
           {items.map((s, i) => (

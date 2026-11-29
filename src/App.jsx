@@ -6,7 +6,7 @@ import { ContinueWatchingSection, HomeSection, PopularWithFriends } from "./comp
 import { GenreDonut, RatingBars } from "./components/charts.jsx";
 import { ConfirmDialog, PosterCard, Spinner } from "./components/ui.jsx";
 import { ALL_BADGES } from "./constants/badges.js";
-import { profileNavItems } from "./constants/genres.js";
+import { profileNavItems, profileNavLabels } from "./constants/genres.js";
 import { ORANGE, ORANGE_BORDER, ORANGE_DIM } from "./constants/theme.js";
 import { AVATAR_MAX_CHARS, resizeImageDataUrl } from "./lib/avatar.js";
 import { formatRelativeTime, formatTime, initialOf } from "./lib/format.js";
@@ -458,14 +458,14 @@ export default function SeriesBoxd() {
 
   const watched = library.filter(s => s.watched);
   const NAV_ICONS = {
-    home: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#444"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>),
-    diary: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#444"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>),
-    search: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#444"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>),
-    profile: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#444"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>),
+    home: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#888888"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>),
+    diary: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#888888"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>),
+    search: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#888888"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>),
+    profile: (a) => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={a?ORANGE:"#888888"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>),
   };
   const tabs = [
     { id: "home",    label: "Accueil" },
-    { id: "diary",   label: "Diary" },
+    { id: "diary",   label: "Journal" },
     { id: "search",  label: "Chercher" },
     { id: "profile", label: "Profil" },
   ];
@@ -591,7 +591,7 @@ export default function SeriesBoxd() {
         <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 440, zIndex: 40, background: "#080808", padding: "52px 20px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontSize: 24, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif", letterSpacing: "-.5px" }}>Series<span style={{ color: ORANGE }}>Boxd</span></div>
-            {tab === "home" && <div style={{ fontSize: 12, color: "#555", marginTop: 2 }}>Bienvenue, {user.name} 👋</div>}
+            {tab === "home" && <div style={{ fontSize: 12, color: "#939393", marginTop: 2 }}>Bienvenue, {user.name} 👋</div>}
           </div>
           {tab === "home" && (
             <div onClick={openNotifications} aria-label="Notifications" role="button" style={{ position: "relative", width: 38, height: 38, borderRadius: "50%", background: "#111", border: "1px solid #1e1e1e", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
@@ -623,10 +623,10 @@ export default function SeriesBoxd() {
             <div style={{ paddingTop: 16 }}>
 
               <ContinueWatchingSection library={library} watchedEpisodes={watchedEpisodes} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⏳ En cours de visionnage", inProgressList: library.filter(s => { const eps = watchedEpisodes[s.tmdbId]; return eps && Object.values(eps).some(Boolean) && !s.watched; }) })} />
-              <HomeSection title="🔥 Popular this week" endpoint="/trending/tv/week" onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "🔥 Popular this week", endpoint: "/trending/tv/week" })} />
-              <HomeSection title="⭐ Best rated"  endpoint="/tv/top_rated"     onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⭐ Best rated", endpoint: "/tv/top_rated" })} />
+              <HomeSection title="🔥 Populaires cette semaine" endpoint="/trending/tv/week" onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "🔥 Populaires cette semaine", endpoint: "/trending/tv/week" })} />
+              <HomeSection title="⭐ Les mieux notées"  endpoint="/tv/top_rated"     onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "⭐ Les mieux notées", endpoint: "/tv/top_rated" })} />
               <HomeSection title="📡 Nouveautés"        endpoint="/tv/on_the_air"    onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "📡 Nouveautés", endpoint: "/tv/on_the_air" })} />
-              <PopularWithFriends friendsActivity={friendsActivity} followingIds={followingIds} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "👥 Popular with friends", inProgressList: friendsActivity.reduce((acc, a) => { if (a.series && !acc.find(s => s.tmdbId === a.series.tmdbId)) { const { watched, userRating, inWatchlist, ...clean } = a.series; acc.push(clean); } return acc; }, []) })} />
+              <PopularWithFriends friendsActivity={friendsActivity} followingIds={followingIds} onOpen={openSeries} onSeeAll={() => setSeeAllPage({ title: "👥 Populaires chez tes amis", inProgressList: friendsActivity.reduce((acc, a) => { if (a.series && !acc.find(s => s.tmdbId === a.series.tmdbId)) { const { watched, userRating, inWatchlist, ...clean } = a.series; acc.push(clean); } return acc; }, []) })} />
             </div>
           )}
 
@@ -648,8 +648,8 @@ export default function SeriesBoxd() {
                 {/* Onglets Mine / Friends */}
                 <div style={{ display: "flex", borderBottom: "1px solid #161616", marginBottom: 0 }}>
                   {["mine", "friends"].map(t => (
-                    <button key={t} onClick={() => setDiaryTab(t)} style={{ flex: 1, padding: "14px 0", background: "none", border: "none", borderBottom: diaryTab === t ? `2px solid ${ORANGE}` : "2px solid transparent", color: diaryTab === t ? "#fff" : "#555", fontSize: 14, fontWeight: diaryTab === t ? 700 : 400, cursor: "pointer", letterSpacing: ".02em" }}>
-                      {t === "mine" ? "Mine" : "Friends"}
+                    <button key={t} onClick={() => setDiaryTab(t)} style={{ flex: 1, padding: "14px 0", background: "none", border: "none", borderBottom: diaryTab === t ? `2px solid ${ORANGE}` : "2px solid transparent", color: diaryTab === t ? "#fff" : "#939393", fontSize: 14, fontWeight: diaryTab === t ? 700 : 400, cursor: "pointer", letterSpacing: ".02em" }}>
+                      {t === "mine" ? "Moi" : "Amis"}
                     </button>
                   ))}
                 </div>
@@ -660,8 +660,8 @@ export default function SeriesBoxd() {
                     {activityLog.length === 0 ? (
                       <div style={{ textAlign: "center", padding: "60px 0" }}>
                         <div style={{ fontSize: 36, marginBottom: 16 }}>📖</div>
-                        <div style={{ color: "#333", fontSize: 14 }}>Ton activité apparaîtra ici</div>
-                        <div style={{ color: "#2a2a2a", fontSize: 12, marginTop: 8 }}>Note une série, coche des épisodes...</div>
+                        <div style={{ color: "#808080", fontSize: 14 }}>Ton activité apparaîtra ici</div>
+                        <div style={{ color: "#808080", fontSize: 12, marginTop: 8 }}>Note une série, coche des épisodes...</div>
                       </div>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -674,10 +674,10 @@ export default function SeriesBoxd() {
                             {/* Contenu */}
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <span style={{ color: "#fff", fontWeight: 600, fontSize: 13 }}>{user.pseudo || user.name}</span>
-                              <span style={{ color: "#666", fontSize: 13 }}> {activityText(entry, "name")}</span>
+                              <span style={{ color: "#9e9e9e", fontSize: 13 }}> {activityText(entry, "name")}</span>
                             </div>
                             {/* Temps */}
-                            <div style={{ fontSize: 11, color: "#444", flexShrink: 0 }}>{formatRelative(entry.ts)}</div>
+                            <div style={{ fontSize: 11, color: "#888888", flexShrink: 0 }}>{formatRelative(entry.ts)}</div>
                           </div>
                         ))}
                       </div>
@@ -691,8 +691,8 @@ export default function SeriesBoxd() {
                     {followingIds.length === 0 ? (
                       <div style={{ textAlign: "center", padding: "60px 0" }}>
                         <div style={{ fontSize: 36, marginBottom: 16 }}>👥</div>
-                        <div style={{ color: "#333", fontSize: 14 }}>Suis des amis pour voir leur activité</div>
-                        <div style={{ color: "#2a2a2a", fontSize: 12, marginTop: 8 }}>Recherche des amis dans l'onglet Chercher</div>
+                        <div style={{ color: "#808080", fontSize: 14 }}>Suis des amis pour voir leur activité</div>
+                        <div style={{ color: "#808080", fontSize: 12, marginTop: 8 }}>Recherche des amis dans l'onglet Chercher</div>
                       </div>
                     ) : friendsActivityLoading ? (
                       <div style={{ display: "flex", justifyContent: "center", padding: 24 }}>
@@ -700,7 +700,7 @@ export default function SeriesBoxd() {
                       </div>
                     ) : friendsActivity.length === 0 ? (
                       <div style={{ textAlign: "center", padding: "60px 0" }}>
-                        <div style={{ color: "#333", fontSize: 14 }}>Aucune activité récente de tes amis</div>
+                        <div style={{ color: "#808080", fontSize: 14 }}>Aucune activité récente de tes amis</div>
                       </div>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -713,10 +713,10 @@ export default function SeriesBoxd() {
                             {/* Contenu */}
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <span style={{ color: "#fff", fontWeight: 600, fontSize: 13 }}>{f.name}</span>
-                              <span style={{ color: "#666", fontSize: 13 }}> {activityText(f, "name")}</span>
+                              <span style={{ color: "#9e9e9e", fontSize: 13 }}> {activityText(f, "name")}</span>
                             </div>
                             {/* Temps */}
-                            <div style={{ fontSize: 11, color: "#444", flexShrink: 0 }}>{formatRelativeTime(f.ts)}</div>
+                            <div style={{ fontSize: 11, color: "#888888", flexShrink: 0 }}>{formatRelativeTime(f.ts)}</div>
                           </div>
                         ))}
                       </div>
@@ -746,10 +746,10 @@ export default function SeriesBoxd() {
                 {/* Bio */}
                 {user.bio && <div style={{ fontSize: 13, color: "#888", marginTop: 8, lineHeight: 1.5, maxWidth: 280, margin: "8px auto 0" }}>{user.bio}</div>}
                 {/* Pseudo + membre depuis */}
-                <div style={{ fontSize: 12, color: "#555", marginTop: 8 }}>
+                <div style={{ fontSize: 12, color: "#939393", marginTop: 8 }}>
                   @{user.pseudo || user.name}
-                  {user.location && <span style={{ color: "#444" }}> · 📍 {user.location}</span>}
-                  {user.joinDate && <span style={{ color: "#444" }}> · membre depuis {new Date(user.joinDate).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</span>}
+                  {user.location && <span style={{ color: "#888888" }}> · 📍 {user.location}</span>}
+                  {user.joinDate && <span style={{ color: "#888888" }}> · membre depuis {new Date(user.joinDate).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</span>}
                 </div>
                 {/* Website */}
                 {user.website && <div style={{ marginTop: 6 }}><a href={user.website} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: ORANGE, textDecoration: "none" }}>{user.website.replace(/^https?:\/\//, "")}</a></div>}
@@ -780,7 +780,7 @@ export default function SeriesBoxd() {
                         { n: "12", label: "Abonnés" },
                       ].map((stat, i) => (
                         <div key={i} style={{ background: "#0e0e0e", borderRadius: 12, padding: "10px 6px", textAlign: "center", border: "1px solid #181818" }}>
-                          <div style={{ fontSize: 9, color: "#555", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".04em" }}>{stat.label}</div>
+                          <div style={{ fontSize: 9, color: "#939393", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".04em" }}>{stat.label}</div>
                           <div style={{ fontSize: 18, fontWeight: 700, color: ORANGE, fontFamily: "'Playfair Display',Georgia,serif", lineHeight: 1 }}>{stat.n}</div>
                         </div>
                       ))}
@@ -794,7 +794,7 @@ export default function SeriesBoxd() {
                           <div key={i} onClick={() => setShowBadgesPage(true)} style={{ background: "#0e0e0e", borderRadius: 12, padding: "10px 6px", border: badge ? `1px solid ${badge.color}33` : "1px dashed #1e1e1e", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: "pointer" }}>
                             {badge
                               ? <><HexBadge badge={badge} unlocked size={38} /><div style={{ fontSize: 8, color: badge.color, textAlign: "center", lineHeight: 1.2, fontWeight: 600 }}>{badge.name}</div></>
-                              : <><span style={{ fontSize: 16, opacity: 0.12 }}>⬡</span><div style={{ fontSize: 8, color: "#2a2a2a", textTransform: "uppercase", letterSpacing: ".04em" }}>Vide</div></>
+                              : <><span style={{ fontSize: 16, opacity: 0.12 }}>⬡</span><div style={{ fontSize: 8, color: "#808080", textTransform: "uppercase", letterSpacing: ".04em" }}>Vide</div></>
                             }
                           </div>
                         );
@@ -805,11 +805,11 @@ export default function SeriesBoxd() {
               })()}
 
               <div style={{ marginBottom: 24 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", marginBottom: 12, padding: "0 20px" }}>Favorite TV Shows</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", marginBottom: 12, padding: "0 20px" }}>Séries préférées</div>
                 {(() => {
                   const favs = (user.favShows && user.favShows.length > 0) ? user.favShows : watched.slice(0,4);
                   return favs.length === 0
-                    ? <div style={{ padding: "0 20px", color: "#333", fontSize: 13 }}>Marque des séries comme vues pour les afficher ici</div>
+                    ? <div style={{ padding: "0 20px", color: "#808080", fontSize: 13 }}>Marque des séries comme vues pour les afficher ici</div>
                     : <div style={{ display: "flex", gap: 10, padding: "0 20px" }}>{favs.map(s => <div key={s.tmdbId} style={{ flex: 1 }}><PosterCard series={s} onOpen={openSeries} /></div>)}</div>;
                 })()}
               </div>
@@ -851,7 +851,7 @@ export default function SeriesBoxd() {
                   const recentItems = Object.values(activityMap).sort((a, b) => (b.ts || "").localeCompare(a.ts || "")).slice(0, 4);
 
                   if (recentItems.length === 0) {
-                    return <div style={{ padding: "0 20px", color: "#333", fontSize: 13 }}>Aucune activité pour l'instant</div>;
+                    return <div style={{ padding: "0 20px", color: "#808080", fontSize: 13 }}>Aucune activité pour l'instant</div>;
                   }
 
                   return (
@@ -884,14 +884,14 @@ export default function SeriesBoxd() {
                   <>
                     <div style={{ marginBottom: 24, padding: "0 20px" }}>
                       <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", marginBottom: 4 }}>Genres regardés</div>
-                      <div style={{ fontSize: 11, color: "#555", marginBottom: 16 }}>Répartition de tes séries vues</div>
+                      <div style={{ fontSize: 11, color: "#939393", marginBottom: 16 }}>Répartition de tes séries vues</div>
                       <div style={{ background: "#0c0c0c", borderRadius: 16, padding: "18px 16px", border: "1px solid #181818" }}>
-                        {stats.genreData.length > 0 ? <GenreDonut genreData={stats.genreData} /> : <div style={{ color: "#333", fontSize: 13, textAlign: "center", padding: "16px 0" }}>Aucune série vue pour l'instant</div>}
+                        {stats.genreData.length > 0 ? <GenreDonut genreData={stats.genreData} /> : <div style={{ color: "#808080", fontSize: 13, textAlign: "center", padding: "16px 0" }}>Aucune série vue pour l'instant</div>}
                       </div>
                     </div>
                     <div style={{ marginBottom: 24, padding: "0 20px" }}>
                       <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", marginBottom: 4 }}>Distribution des notes</div>
-                      <div style={{ fontSize: 11, color: "#555", marginBottom: 16 }}>Comment tu notes tes séries</div>
+                      <div style={{ fontSize: 11, color: "#939393", marginBottom: 16 }}>Comment tu notes tes séries</div>
                       <div style={{ background: "#0c0c0c", borderRadius: 16, padding: "18px 16px", border: "1px solid #181818" }}>
                         <RatingBars ratingDist={stats.ratingDist} avgRating={stats.avgRating} />
                       </div>
@@ -936,8 +936,8 @@ export default function SeriesBoxd() {
                       borderLeft: `3px solid ${isActive ? ORANGE : "transparent"}`,
                       cursor: "pointer", transition: "border-color .15s",
                     }}>
-                      <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isActive ? "#fff" : "#555", flex: 1, textAlign: "left" }}>{item}</span>
-                      {count > 0 && <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isActive ? "#fff" : "#555", marginRight: 10 }}>{count}</span>}
+                      <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isActive ? "#fff" : "#939393", flex: 1, textAlign: "left" }}>{profileNavLabels[item] || item}</span>
+                      {count > 0 && <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isActive ? "#fff" : "#939393", marginRight: 10 }}>{count}</span>}
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={isActive ? ORANGE : "#2a2a2a"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
                   );
@@ -956,7 +956,7 @@ export default function SeriesBoxd() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, color: newlyUnlocked.color, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }}>Badge débloqué 🎉</div>
               <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 2 }}>{newlyUnlocked.name}</div>
-              <div style={{ fontSize: 11, color: "#555", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{newlyUnlocked.desc}</div>
+              <div style={{ fontSize: 11, color: "#939393", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{newlyUnlocked.desc}</div>
             </div>
             {badgeQueue.length > 0 && (
               <div style={{ background: newlyUnlocked.color + "33", border: `1px solid ${newlyUnlocked.color}66`, borderRadius: 12, padding: "3px 8px", fontSize: 11, color: newlyUnlocked.color, fontWeight: 700, flexShrink: 0 }}>+{badgeQueue.length}</div>
@@ -983,8 +983,8 @@ export default function SeriesBoxd() {
             {/* Header */}
             <div style={{ padding: "52px 20px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div>
-                <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>Lists</div>
-                <div style={{ fontSize: 12, color: "#555", marginTop: 2 }}>{lists.length} liste{lists.length !== 1 ? "s" : ""}</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>Listes</div>
+                <div style={{ fontSize: 12, color: "#939393", marginTop: 2 }}>{lists.length} liste{lists.length !== 1 ? "s" : ""}</div>
               </div>
               <button onClick={() => setShowCreateList(true)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -1001,7 +1001,7 @@ export default function SeriesBoxd() {
                       {/* Mini poster collage */}
                       <div style={{ width: 72, height: 72, borderRadius: 12, overflow: "hidden", background: "#111", flexShrink: 0, display: "grid", gridTemplateColumns: list.items.length >= 2 ? "1fr 1fr" : "1fr", gridTemplateRows: list.items.length >= 3 ? "1fr 1fr" : "1fr", gap: 1 }}>
                         {list.items.length === 0
-                          ? <div style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "#2a2a2a", fontSize: 22 }}>☰</div>
+                          ? <div style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "#808080", fontSize: 22 }}>☰</div>
                           : list.items.slice(0, 4).map((s, i) => (
                             <div key={i} style={{ overflow: "hidden", background: "#1a1a1a" }}>
                               {s.poster ? <img src={s.poster} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div style={{ width: "100%", height: "100%", background: "#1a1a1a" }} />}
@@ -1011,8 +1011,8 @@ export default function SeriesBoxd() {
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ color: "#fff", fontWeight: 600, fontSize: 15, fontFamily: "'Playfair Display',Georgia,serif", lineHeight: 1.3 }}>{list.name}</div>
-                        {list.description ? <div style={{ color: "#555", fontSize: 12, marginTop: 4, lineHeight: 1.4 }}>{list.description}</div> : null}
-                        <div style={{ color: "#444", fontSize: 11, marginTop: 6 }}>{list.items.length} série{list.items.length !== 1 ? "s" : ""} · {new Date(list.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}{(listLikeCounts[`${authUser?.id}:${list.id}`] || 0) > 0 && <span style={{ color: likedListKeys.has(`${authUser?.id}:${list.id}`) ? ORANGE : "#444" }}> · {likedListKeys.has(`${authUser?.id}:${list.id}`) ? "♥" : "♡"} {listLikeCounts[`${authUser?.id}:${list.id}`] || 0}</span>}</div>
+                        {list.description ? <div style={{ color: "#939393", fontSize: 12, marginTop: 4, lineHeight: 1.4 }}>{list.description}</div> : null}
+                        <div style={{ color: "#888888", fontSize: 11, marginTop: 6 }}>{list.items.length} série{list.items.length !== 1 ? "s" : ""} · {new Date(list.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}{(listLikeCounts[`${authUser?.id}:${list.id}`] || 0) > 0 && <span style={{ color: likedListKeys.has(`${authUser?.id}:${list.id}`) ? ORANGE : "#444" }}> · {likedListKeys.has(`${authUser?.id}:${list.id}`) ? "♥" : "♡"} {listLikeCounts[`${authUser?.id}:${list.id}`] || 0}</span>}</div>
                       </div>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#333" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: 4, flexShrink: 0 }}><polyline points="9 18 15 12 9 6"/></svg>
                     </div>
@@ -1076,7 +1076,7 @@ export default function SeriesBoxd() {
                 {/* Header */}
                 <div style={{ padding: "52px 20px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>Nouvelle liste</div>
-                  <button onClick={handleSave} disabled={!canSave} style={{ padding: "8px 18px", background: canSave ? ORANGE_DIM : "#111", border: `1px solid ${canSave ? ORANGE_BORDER : "#222"}`, borderRadius: 20, color: canSave ? ORANGE : "#444", fontSize: 13, fontWeight: 600, cursor: canSave ? "pointer" : "default", transition: "all .2s" }}>
+                  <button onClick={handleSave} disabled={!canSave} style={{ padding: "8px 18px", background: canSave ? ORANGE_DIM : "#111", border: `1px solid ${canSave ? ORANGE_BORDER : "#222"}`, borderRadius: 20, color: canSave ? ORANGE : "#888888", fontSize: 13, fontWeight: 600, cursor: canSave ? "pointer" : "default", transition: "all .2s" }}>
                     Enregistrer
                   </button>
                 </div>
@@ -1084,7 +1084,7 @@ export default function SeriesBoxd() {
                 <div style={{ padding: "0 20px" }}>
                   {/* List name */}
                   <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 10, color: "#555", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 8 }}>List name</div>
+                    <div style={{ fontSize: 10, color: "#939393", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 8 }}>List name</div>
                     <input
                       value={listName}
                       onChange={e => setListName(e.target.value)}
@@ -1095,7 +1095,7 @@ export default function SeriesBoxd() {
 
                   {/* Description */}
                   <div style={{ marginBottom: 28 }}>
-                    <div style={{ fontSize: 10, color: "#555", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 8 }}>Add description</div>
+                    <div style={{ fontSize: 10, color: "#939393", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 8 }}>Description</div>
                     <textarea
                       value={listDesc}
                       onChange={e => setListDesc(e.target.value)}
@@ -1108,7 +1108,7 @@ export default function SeriesBoxd() {
                   {/* Selected items preview */}
                   {selectedItems.length > 0 && (
                     <div style={{ marginBottom: 24 }}>
-                      <div style={{ fontSize: 10, color: "#555", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>{selectedItems.length} série{selectedItems.length > 1 ? "s" : ""} ajoutée{selectedItems.length > 1 ? "s" : ""}</div>
+                      <div style={{ fontSize: 10, color: "#939393", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>{selectedItems.length} série{selectedItems.length > 1 ? "s" : ""} ajoutée{selectedItems.length > 1 ? "s" : ""}</div>
                       <div style={{ display: "flex", gap: 10, overflowX: "auto" }}>
                         {selectedItems.map(s => (
                           <div key={s.tmdbId} style={{ flexShrink: 0, position: "relative", width: 64 }}>
@@ -1124,7 +1124,7 @@ export default function SeriesBoxd() {
                   )}
 
                   {/* Search */}
-                  <div style={{ fontSize: 10, color: "#555", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Ajouter des séries</div>
+                  <div style={{ fontSize: 10, color: "#939393", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Ajouter des séries</div>
                   <div style={{ position: "relative", marginBottom: 16 }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }}><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
                     <input
@@ -1150,7 +1150,7 @@ export default function SeriesBoxd() {
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ color: "#fff", fontWeight: 600, fontSize: 14, fontFamily: "'Playfair Display',Georgia,serif" }}>{s.title}</div>
-                          <div style={{ color: "#555", fontSize: 12, marginTop: 2 }}>{s.year} · {s.genre}</div>
+                          <div style={{ color: "#939393", fontSize: 12, marginTop: 2 }}>{s.year} · {s.genre}</div>
                         </div>
                         <div style={{ width: 26, height: 26, borderRadius: "50%", background: added ? ORANGE_DIM : "#111", border: `1.5px solid ${added ? ORANGE_BORDER : "#2a2a2a"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all .2s" }}>
                           {added
@@ -1176,7 +1176,7 @@ export default function SeriesBoxd() {
               <div style={{ padding: "52px 20px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div>
                   <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif" }}>{list.name}</div>
-                  <div style={{ fontSize: 12, color: "#555", marginTop: 2 }}>{list.items.length} série{list.items.length !== 1 ? "s" : ""}</div>
+                  <div style={{ fontSize: 12, color: "#939393", marginTop: 2 }}>{list.items.length} série{list.items.length !== 1 ? "s" : ""}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <button onClick={() => toggleListLikeRemote(authUser?.id, list.id)} style={{ display: "flex", alignItems: "center", gap: 5, background: likedListKeys.has(`${authUser?.id}:${list.id}`) ? ORANGE_DIM : "transparent", border: `1px solid ${likedListKeys.has(`${authUser?.id}:${list.id}`) ? ORANGE_BORDER : "#252525"}`, borderRadius: 20, padding: "6px 12px", cursor: "pointer", color: likedListKeys.has(`${authUser?.id}:${list.id}`) ? ORANGE : "#555", fontSize: 12, flexShrink: 0 }}>
@@ -1188,21 +1188,21 @@ export default function SeriesBoxd() {
                 </div>
               </div>
               {list.description ? (
-                <div style={{ padding: "0 20px 20px", color: "#666", fontSize: 13, lineHeight: 1.6, borderBottom: "1px solid #111" }}>{list.description}</div>
+                <div style={{ padding: "0 20px 20px", color: "#9e9e9e", fontSize: 13, lineHeight: 1.6, borderBottom: "1px solid #111" }}>{list.description}</div>
               ) : null}
               {list.items.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "60px 20px", color: "#333", fontSize: 14 }}>Cette liste est vide</div>
+                <div style={{ textAlign: "center", padding: "60px 20px", color: "#808080", fontSize: 14 }}>Cette liste est vide</div>
               ) : (
                 <div style={{ padding: "0 20px" }}>
                   {list.items.map((s, idx) => (
                     <div key={s.tmdbId} onClick={() => { openSeries(s); }} style={{ display: "flex", gap: 14, padding: "14px 0", borderBottom: "1px solid #111", cursor: "pointer", alignItems: "flex-start" }}>
-                      <div style={{ width: 12, color: "#333", fontSize: 13, fontWeight: 600, paddingTop: 4, flexShrink: 0, textAlign: "right" }}>{idx + 1}</div>
+                      <div style={{ width: 12, color: "#808080", fontSize: 13, fontWeight: 600, paddingTop: 4, flexShrink: 0, textAlign: "right" }}>{idx + 1}</div>
                       <div style={{ width: 52, height: 78, borderRadius: 8, overflow: "hidden", background: "#1a1a1a", flexShrink: 0 }}>
                         {s.poster && <img src={s.poster} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ color: "#fff", fontWeight: 600, fontSize: 14, fontFamily: "'Playfair Display',Georgia,serif", lineHeight: 1.3 }}>{s.title}</div>
-                        <div style={{ color: "#555", fontSize: 12, marginTop: 4 }}>{s.year} · {s.genre}</div>
+                        <div style={{ color: "#939393", fontSize: 12, marginTop: 4 }}>{s.year} · {s.genre}</div>
                         <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 6 }}>
                           <span style={{ color: ORANGE, fontSize: 11 }}>★</span>
                           <span style={{ color: "#888", fontSize: 12 }}>{s.rating}</span>
@@ -1247,22 +1247,22 @@ export default function SeriesBoxd() {
                 <div style={{ overflowY: "auto", flex: 1, padding: "20px 20px 0" }}>
                   <div style={{ width: 36, height: 3, background: "#2a2a2a", borderRadius: 2, margin: "0 auto 20px" }} />
                   <div style={{ fontSize: 17, fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display',Georgia,serif", lineHeight: 1.3, marginBottom: 4 }}>{ep.title}</div>
-                  <div style={{ fontSize: 12, color: "#555", marginBottom: airDate ? 8 : 12 }}>S{seasonN}E{ep.ep}{ep.duration ? ` · ${ep.duration}` : ""}</div>
-                  {airDate && <div style={{ fontSize: 12, color: "#555", marginBottom: 12 }}>📅 {airDate}</div>}
+                  <div style={{ fontSize: 12, color: "#939393", marginBottom: airDate ? 8 : 12 }}>S{seasonN}E{ep.ep}{ep.duration ? ` · ${ep.duration}` : ""}</div>
+                  {airDate && <div style={{ fontSize: 12, color: "#939393", marginBottom: 12 }}>📅 {airDate}</div>}
                   {ep.overview && <div style={{ fontSize: 13, color: "#999", lineHeight: 1.7, marginBottom: 16 }}>{ep.overview}</div>}
                   {ep.guest_stars?.length > 0 && (
                     <div style={{ marginBottom: 16 }}>
-                      <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 }}>Guest stars</div>
+                      <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 }}>Guest stars</div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                         {ep.guest_stars.slice(0, 8).map((g, i) => (
-                          <span key={i} style={{ background: "#141414", border: "1px solid #222", color: "#777", fontSize: 11, padding: "4px 10px", borderRadius: 20 }}>{g.name}</span>
+                          <span key={i} style={{ background: "#141414", border: "1px solid #222", color: "#808080", fontSize: 11, padding: "4px 10px", borderRadius: 20 }}>{g.name}</span>
                         ))}
                       </div>
                     </div>
                   )}
                 </div>
                 <div style={{ padding: "12px 20px 44px", flexShrink: 0 }}>
-                  <button onClick={handleToggle} style={{ display: "block", margin: "0 auto", padding: "9px 24px", borderRadius: 20, background: "none", border: `1px solid ${isWatched ? "#2a2a2a" : ORANGE_BORDER}`, color: isWatched ? "#444" : ORANGE, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                  <button onClick={handleToggle} style={{ display: "block", margin: "0 auto", padding: "9px 24px", borderRadius: 20, background: "none", border: `1px solid ${isWatched ? "#2a2a2a" : ORANGE_BORDER}`, color: isWatched ? "#888888" : ORANGE, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
                     {isWatched ? "✓ Vu" : "Marquer comme vu"}
                   </button>
                 </div>
@@ -1311,7 +1311,7 @@ export default function SeriesBoxd() {
           {tabs.map(t => { const active = tab===t.id; return (
             <button key={t.id} onClick={() => { setTab(t.id); setShowWatchlistPage(false); setShowTVShowsPage(false); setShowUpcomingPage(false); setShowListsPage(false); setShowBadgesPage(false); setShowReviewsPage(false); setShowTagsPage(false); setShowCreateList(false); setViewingList(null); setDetailSeries(null); setSeeAllPage(null); setShowSettingsPage(false); setViewingProfile(null); setShowFollowersPage(false); setShowFollowingPage(false); }} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, background: "none", border: "none", cursor: "pointer", padding: "6px 0" }}>
               {NAV_ICONS[t.id]?.(active)}
-              <span style={{ fontSize: 9, color: active?ORANGE:"#444", fontWeight: active?600:400, letterSpacing: ".04em", textTransform: "uppercase" }}>{t.label}</span>
+              <span style={{ fontSize: 9, color: active?ORANGE:"#888888", fontWeight: active?600:400, letterSpacing: ".04em", textTransform: "uppercase" }}>{t.label}</span>
             </button>
           );})}
         </div>
