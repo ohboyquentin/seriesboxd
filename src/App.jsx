@@ -21,6 +21,7 @@ import { deleteMyAccount, downloadJson, exportMyData } from "./lib/account.js";
 import { countUnread, fetchNotifications, markAllRead } from "./lib/notifications.js";
 import { isRecapSeason, recapYearFor } from "./lib/recap.js";
 import { countThisWeek, fetchUpcoming } from "./lib/upcoming.js";
+import { mergeImport } from "./lib/tvtimeImport.js";
 import { loadSavedData, persistData } from "./lib/storage.js";
 import { OPENED_FROM_RECOVERY_LINK, supabase } from "./lib/supabase.js";
 import { adaptShow, clearTmdbMemoryCache, tmdbViaClaude } from "./lib/tmdb.js";
@@ -41,6 +42,7 @@ const SettingsPage = lazyPage(() => import("./pages/SettingsPage.jsx"), "Setting
 const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.jsx"), "PrivacyPage");
 const NotificationsPage = lazyPage(() => import("./pages/NotificationsPage.jsx"), "NotificationsPage");
 const RecapPage = lazyPage(() => import("./pages/RecapPage.jsx"), "RecapPage");
+const ImportPage = lazyPage(() => import("./pages/ImportPage.jsx"), "ImportPage");
 const TVShowsPage = lazyPage(() => import("./pages/TVShowsPage.jsx"), "TVShowsPage");
 const TagsPage = lazyPage(() => import("./pages/TagsPage.jsx"), "TagsPage");
 const UpcomingPage = lazyPage(() => import("./pages/UpcomingPage.jsx"), "UpcomingPage");
@@ -113,6 +115,7 @@ export default function SeriesBoxd() {
   // Notifications
   const [showNotifications, setShowNotifications] = useState(false);
   const [showRecap, setShowRecap] = useState(false);      // récap annuel « Ton année en séries »
+  const [showImport, setShowImport] = useState(false);    // import depuis TV Time
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -166,6 +169,7 @@ export default function SeriesBoxd() {
     setShowFollowingPage(false);
     setShowNotifications(false);
     setShowRecap(false);
+    setShowImport(false);
     setEpPopup(null);
     setConfirm(null);
     setTab("home");
@@ -418,6 +422,16 @@ export default function SeriesBoxd() {
     });
   };
 
+  // Import TV Time : ajoute séries et épisodes vus, sans jamais rien retirer
+  const handleImport = (matched) => {
+    const res = mergeImport({ library, watchedEpisodes, watchHistory }, matched);
+    setLibrary(res.library);
+    setWatchedEpisodes(res.watchedEpisodes);
+    setWatchHistory(res.watchHistory);
+    if (matched.length) addActivity("import", `Tu as importé ${matched.length} séries depuis TV Time`, { act: "import", title: "TV Time", count: matched.length });
+    return res.stats;
+  };
+
   const handleSeriesMetaLoaded = (tmdbId, meta) => {
     setLibrary(prev => prev.map(s => s.tmdbId === tmdbId ? { ...s, ...meta } : s));
   };
@@ -590,6 +604,7 @@ export default function SeriesBoxd() {
     showPrivacy       && { key: "privacy",    close: () => setShowPrivacy(false) },
     showNotifications && { key: "notifs",     close: () => setShowNotifications(false) },
     showRecap         && { key: "recap",      close: () => setShowRecap(false) },
+    showImport        && { key: "import",     close: () => setShowImport(false) },
   ].filter(Boolean));
 
   if (!authReady || (authUser && !dataLoaded)) return (
@@ -1050,9 +1065,11 @@ export default function SeriesBoxd() {
         {showSettingsPage && <SettingsPage user={user} onSave={u => { setUser(u); }} onClose={() => setShowSettingsPage(false)} watched={watched} library={library} authEmail={authUser?.email} onChangePassword={() => { setShowSettingsPage(false); setPasswordScreen("change"); }} onLogout={async () => { await supabase.auth.signOut(); }}
           onExportData={async () => downloadJson(`seriesboxd-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`, await exportMyData(authUserId))}
           onDeleteAccount={async () => { await deleteMyAccount(authUserId); setAccountDeleted(true); setShowSettingsPage(false); }}
-          onOpenPrivacy={() => setShowPrivacy(true)} />}
+          onOpenPrivacy={() => setShowPrivacy(true)}
+          onOpenImport={() => { setShowSettingsPage(false); setShowImport(true); }} />}
         <Snackbar snackbar={snackbar} onClose={closeSnackbar} />
         {showPrivacy && <PrivacyPage onClose={() => setShowPrivacy(false)} />}
+        {showImport && <ImportPage onImport={handleImport} onClose={() => setShowImport(false)} />}
         {showRecap && <RecapPage year={recapYearFor()} library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} watchHistory={watchHistory} reviews={myReviews} userName={user.name} onClose={() => setShowRecap(false)} />}
         {showNotifications && <NotificationsPage notifications={notifications} loading={notificationsLoading} onClose={() => setShowNotifications(false)} onOpenNotification={openNotification} />}
         {seeAllPage && <SeeAllPage title={seeAllPage.title} endpoint={seeAllPage.endpoint} inProgressList={seeAllPage.inProgressList} onOpen={(s) => openSeries(s)} onClose={() => setSeeAllPage(null)} />}

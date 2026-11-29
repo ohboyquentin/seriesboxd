@@ -20,6 +20,7 @@ const PHRASES = {
   review:           (e, as)     => `${as} publié une critique de ${e.title}`,
   like:             (e, as)     => `${as} aimé la critique de ${e.otherUser} sur ${e.title}`,
   comment:          (e, as)     => `${as} commenté la critique de ${e.otherUser} sur ${e.title}`,
+  import:           (e, as)     => `${as} importé ${e.count} série${e.count > 1 ? "s" : ""} depuis ${e.title}`,
 };
 
 // Anciennes entrées (phrase seule) : on adapte le texte « Tu as … »

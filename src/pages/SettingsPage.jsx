@@ -6,7 +6,7 @@ import { resizeImageDataUrl } from "../lib/avatar.js";
 
 // ─── SETTINGS PAGE ────────────────────────────────────────────────────────────
 
-export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChangePassword, onLogout, onExportData, onDeleteAccount, onOpenPrivacy }) {
+export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChangePassword, onLogout, onExportData, onDeleteAccount, onOpenPrivacy, onOpenImport }) {
   const [showDelete, setShowDelete] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
@@ -216,6 +216,9 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
         <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", margin: "28px 0 12px" }}>Mes données</div>
         <button onClick={handleExport} disabled={exporting} style={{ width: "100%", padding: "13px 16px", background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, color: "#ddd", fontSize: 14, fontWeight: 600, cursor: exporting ? "default" : "pointer", marginBottom: 10 }}>
           {exporting ? "Préparation du fichier…" : "⬇️ Télécharger mes données"}
+        </button>
+        <button onClick={onOpenImport} style={{ width: "100%", padding: "13px 16px", background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, color: "#ddd", fontSize: 14, fontWeight: 600, cursor: "pointer", marginBottom: 10 }}>
+          📥 Importer depuis TV Time
         </button>
         {exportError && <div style={{ color: "#f87171", fontSize: 12, marginBottom: 10 }}>{exportError}</div>}
         <button onClick={onOpenPrivacy} style={{ width: "100%", padding: "13px 16px", background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, color: "#ddd", fontSize: 14, fontWeight: 600, cursor: "pointer", marginBottom: 10 }}>
