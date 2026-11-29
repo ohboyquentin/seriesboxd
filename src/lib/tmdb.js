@@ -110,7 +110,7 @@ export async function tmdbViaClaude(path, params = {}) {
   }
 }
 
-const posterUrl   = (path, size = "w185") => path ? `${IMG}/${size}${path}` : null;
+export const posterUrl = (path, size = "w185") => path ? `${IMG}/${size}${path}` : null;
 export const backdropUrl = (path) => path ? `${IMG}/w780${path}` : null;
 
 export const GENRE_MAP = {
