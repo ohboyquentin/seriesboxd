@@ -6,7 +6,9 @@ import { supabase } from "../lib/supabase.js";
 
 
 // ─── AUTH SCREEN ──────────────────────────────────────────────────────────────
-export function AuthScreen({ onOpenPrivacy, notice = "" }) {
+const inlineLink = { background: "none", border: "none", padding: 0, color: "#c8c8c8", fontSize: 12, cursor: "pointer", textDecoration: "underline" };
+
+export function AuthScreen({ onOpenPrivacy, onOpenTerms, onOpenNotice, notice = "" }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -76,6 +78,13 @@ export function AuthScreen({ onOpenPrivacy, notice = "" }) {
             style={{ padding:"14px", background:loading?"#222":ORANGE, border:"none", borderRadius:12, color:loading?"#939393":"#000", fontSize:15, fontWeight:700, cursor:loading?"default":"pointer" }}>
             {loading ? "..." : mode==="login" ? "Se connecter" : mode==="register" ? "Créer un compte" : "Envoyer le lien"}
           </button>
+          {mode === "register" && (
+            <div style={{ color: "#939393", fontSize: 12, textAlign: "center", lineHeight: 1.5 }}>
+              En créant un compte, tu acceptes les{" "}
+              <button onClick={onOpenTerms} style={inlineLink}>Conditions d'utilisation</button> et la{" "}
+              <button onClick={onOpenPrivacy} style={inlineLink}>Politique de confidentialité</button>.
+            </div>
+          )}
           {mode === "login" && (
             <button onClick={() => { setMode("reset"); setError(""); setSuccess(""); }}
               style={{ background:"none", border:"none", color:"#939393", fontSize:13, cursor:"pointer", textAlign:"center" }}>
@@ -89,12 +98,16 @@ export function AuthScreen({ onOpenPrivacy, notice = "" }) {
             </button>
           )}
           {notice && <div style={{ color:"#4ade80", fontSize:13, textAlign:"center", background:"rgba(74,222,128,.1)", padding:"10px 14px", borderRadius:10 }}>{notice}</div>}
-          {onOpenPrivacy && (
-            <button onClick={onOpenPrivacy}
-              style={{ background:"none", border:"none", color:"#888888", fontSize:12, cursor:"pointer", textAlign:"center", marginTop: 8, textDecoration: "underline" }}>
-              Confidentialité
-            </button>
-          )}
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "4px 16px", marginTop: 8 }}>
+            {[["Confidentialité", onOpenPrivacy], ["Conditions d'utilisation", onOpenTerms], ["Mentions légales", onOpenNotice]]
+              .filter(([, fn]) => fn)
+              .map(([label, fn]) => (
+                <button key={label} onClick={fn}
+                  style={{ background:"none", border:"none", color:"#888888", fontSize:12, cursor:"pointer", padding: 0, textDecoration: "underline" }}>
+                  {label}
+                </button>
+              ))}
+          </div>
         </div>
       </div>
     </div>

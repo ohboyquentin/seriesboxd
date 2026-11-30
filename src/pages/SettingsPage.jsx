@@ -6,7 +6,7 @@ import { resizeImageDataUrl } from "../lib/avatar.js";
 
 // ─── SETTINGS PAGE ────────────────────────────────────────────────────────────
 
-export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChangePassword, onLogout, onExportData, onDeleteAccount, onOpenPrivacy, onOpenImport }) {
+export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChangePassword, onLogout, onExportData, onDeleteAccount, onOpenPrivacy, onOpenImport, onOpenTerms, onOpenNotice }) {
   const [showDelete, setShowDelete] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
@@ -226,6 +226,25 @@ export function SettingsPage({ user, onSave, onClose, watched, authEmail, onChan
         </button>
         <button onClick={() => setShowDelete(true)} style={{ width: "100%", padding: "13px 16px", background: "transparent", border: "1px solid rgba(239,68,68,.35)", borderRadius: 12, color: "#ef4444", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
           Supprimer mon compte
+        </button>
+
+        {/* À propos : crédits obligatoires (TMDB, JustWatch) et pages légales */}
+        <div style={{ fontSize: 11, color: "#939393", textTransform: "uppercase", letterSpacing: ".08em", margin: "28px 0 12px" }}>À propos</div>
+        <div style={{ background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, padding: "16px", marginBottom: 10 }}>
+          <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" aria-label="TMDB (The Movie Database)" style={{ display: "inline-block" }}>
+            <img src="/tmdb-logo.svg" alt="TMDB" style={{ height: 14, display: "block" }} />
+          </a>
+          <div style={{ color: "#aaa", fontSize: 12.5, lineHeight: 1.6, marginTop: 10 }}>
+            Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
+            Les plateformes de visionnage sont fournies par{" "}
+            <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer" style={{ color: "#ddd" }}>JustWatch</a>.
+          </div>
+        </div>
+        <button onClick={onOpenTerms} style={{ width: "100%", padding: "13px 16px", background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, color: "#ddd", fontSize: 14, fontWeight: 600, cursor: "pointer", marginBottom: 10 }}>
+          📜 Conditions d'utilisation
+        </button>
+        <button onClick={onOpenNotice} style={{ width: "100%", padding: "13px 16px", background: "#0e0e0e", border: "1px solid #222", borderRadius: 12, color: "#ddd", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
+          ⚖️ Mentions légales
         </button>
       </div>
       {showDelete && <DeleteAccountDialog onCancel={() => setShowDelete(false)} onConfirm={onDeleteAccount} />}
