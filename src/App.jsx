@@ -23,6 +23,8 @@ import { isRecapSeason, isRecapAvailable, recapYearFor } from "./lib/recap.js";
 import { countThisWeek, fetchUpcoming } from "./lib/upcoming.js";
 import { mergeImport } from "./lib/tvtimeImport.js";
 import { isInProgress, droppedSeries, checkedCount } from "./lib/seriesState.js";
+import { prefetchForOffline } from "./lib/offline.js";
+import { SyncBanner } from "./components/SyncBanner.jsx";
 import { loadSavedData, persistData } from "./lib/storage.js";
 import { OPENED_FROM_RECOVERY_LINK, supabase } from "./lib/supabase.js";
 import { adaptShow, clearTmdbMemoryCache, tmdbViaClaude } from "./lib/tmdb.js";
@@ -109,6 +111,7 @@ export default function SeriesBoxd() {
   const [dataLoaded, setDataLoaded] = useState(false);
   // false si Supabase n'a pas pu être lu au chargement → aucune écriture en ligne cette session
   const remoteOkRef = useRef(false);
+  const justLoadedRef = useRef(false);  // 1re sauvegarde après un chargement (rien n'a changé)
   const [authUser, setAuthUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   // Écran « nouveau mot de passe » : "recovery" (arrivée par le lien de l'e-mail), "change" (depuis les paramètres) ou null
@@ -180,6 +183,7 @@ export default function SeriesBoxd() {
 
     const { data: saved, remoteOk } = await loadSavedData(uid);
     remoteOkRef.current = remoteOk;
+    justLoadedRef.current = true;
     setOnboarded(saved.onboarded || false);
     setUser(saved.user || { name: "Alex", genres: [], platforms: [] });
     // Avatar trop lourd enregistré avant le redimensionnement → on le réduit une fois
@@ -222,6 +226,7 @@ export default function SeriesBoxd() {
   };
 
   const currentUidRef = useRef(undefined); // undefined = pas encore initialisé
+
 
   useEffect(() => {
     const init = async () => {
@@ -282,9 +287,56 @@ export default function SeriesBoxd() {
     setWatchlistPeak(prev => Math.max(prev, currentWatchlistSize));
   }, [library, dataLoaded]);
 
+  // Session démarrée hors-ligne : dès que le réseau revient, on relit Supabase, on y ajoute ce qui a été
+  // fait hors-ligne (copie gardée sur l'appareil, plus récente) et l'envoi reprend sans attendre la prochaine ouverture.
+  useEffect(() => {
+    if (!dataLoaded || !authUserId) return;
+    let busy = false;
+    const tryReconnect = async () => {
+      if (remoteOkRef.current || busy || navigator.onLine === false) return;
+      busy = true;
+      try {
+        const { data: saved, remoteOk } = await loadSavedData(authUserId);
+        if (!remoteOk || currentUidRef.current !== authUserId) return;
+        remoteOkRef.current = true;
+        if (saved.user) setUser(saved.user);
+        setLibrary(saved.library || []);
+        setWatchHistory(saved.watchHistory || {});
+        setActivityLog(saved.activityLog || []);
+        setWatchedEpisodes(saved.watchedEpisodes || {});
+        setLists(saved.lists || []);
+        setTags(saved.tags || {});
+        if (saved.unlockedBadgeIds) setUnlockedBadgeIds(saved.unlockedBadgeIds);
+        setPinnedBadgeIds(saved.pinnedBadgeIds || []);
+        setRewatchCounts(saved.rewatchCounts || {});
+        setPosterClicks(saved.posterClicks || {});
+      } catch (e) { console.warn("Reconnexion :", e.message); }
+      finally { busy = false; }
+    };
+    window.addEventListener("online", tryReconnect);
+    const timer = setInterval(tryReconnect, 60000);
+    return () => { window.removeEventListener("online", tryReconnect); clearInterval(timer); };
+  }, [dataLoaded, authUserId]);
+
+  // Hors-ligne : garde les listes d'épisodes et fiches de tes séries en cours (une fois par jour)
+  const offlineDataRef = useRef({ library, watchedEpisodes });
+  useEffect(() => { offlineDataRef.current = { library, watchedEpisodes }; }, [library, watchedEpisodes]);
+  useEffect(() => {
+    if (!dataLoaded || !authUserId) return;
+    // 15 s après le chargement, avec les données à jour à ce moment-là (pas celles du premier rendu)
+    const t = setTimeout(() => {
+      const { library: lib, watchedEpisodes: eps } = offlineDataRef.current;
+      prefetchForOffline(lib, eps, authUserId);
+    }, 15000);
+    return () => clearTimeout(t);
+  }, [dataLoaded, authUserId]);
+
   // ── Sauvegarde automatique dans localStorage ───────────────────────────────
   useEffect(() => {
     if (!dataLoaded) return; // Ne pas écraser avec des valeurs vides au 1er render
+    // Juste après un chargement hors-ligne, rien n'a encore changé : on ne marque pas la copie locale
+    // comme « à envoyer » (elle écraserait au retour du réseau des changements faits sur un autre appareil)
+    if (justLoadedRef.current) { justLoadedRef.current = false; if (!remoteOkRef.current) return; }
     persistData({ onboarded, user, library, watchHistory, activityLog, watchedEpisodes, lists, tags, unlockedBadgeIds, pinnedBadgeIds, rewatchCounts, posterClicks, watchlistPeak }, authUserId, remoteOkRef.current);
   }, [onboarded, user, library, watchHistory, activityLog, watchedEpisodes, lists, tags, unlockedBadgeIds, pinnedBadgeIds, rewatchCounts, posterClicks, watchlistPeak, dataLoaded, authUserId]);
 
@@ -1095,6 +1147,7 @@ export default function SeriesBoxd() {
           onOpenPrivacy={() => setShowPrivacy(true)}
           onOpenImport={() => { setShowSettingsPage(false); setShowImport(true); }} />}
         <Snackbar snackbar={snackbar} onClose={closeSnackbar} />
+        <SyncBanner />
         {showPrivacy && <PrivacyPage onClose={() => setShowPrivacy(false)} />}
         {showTonight && <TonightPage library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} onOpen={openSeries} onClose={() => setShowTonight(false)} />}
         {showImport && <ImportPage onImport={handleImport} onClose={() => setShowImport(false)} />}
