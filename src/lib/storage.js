@@ -23,10 +23,12 @@ function saveLocalData(data, userId) {
 }
 
 // Champs présents dans la copie locale (allégée). Les champs absents de cette liste
-// (activityLog, watchedEpisodes…) n'existent QUE dans Supabase :
-// la copie locale ne doit donc jamais remplacer les données Supabase en bloc.
+// n'existent QUE dans Supabase : la copie locale ne doit donc jamais remplacer les données Supabase en bloc.
+// watchedEpisodes est gardé sur l'appareil pour pouvoir cocher des épisodes hors-ligne ;
+// le fil d'activité aussi (ses LOCAL_ACTIVITY dernières lignes), fusionné à part.
+const LOCAL_ACTIVITY = 100;
 const LOCAL_FIELDS = [
-  "onboarded", "user", "library", "watchHistory", "lists", "tags",
+  "onboarded", "user", "library", "watchHistory", "watchedEpisodes", "lists", "tags",
   "pinnedBadgeIds", "unlockedBadgeIds", "rewatchCounts", "posterClicks", "watchlistPeak",
 ];
 
@@ -41,7 +43,16 @@ export function mergeLocalIntoRemote(remote, local) {
     const remoteById = new Map((remote.library || []).map(s => [s.tmdbId, s]));
     merged.library = local.library.map(s => ({ ...(remoteById.get(s.tmdbId) || {}), ...s }));
   }
+  if (Array.isArray(local.activityLog)) merged.activityLog = mergeActivity(remote.activityLog, local.activityLog);
   return merged;
+}
+
+// Fil d'activité : les lignes ajoutées hors-ligne + celles déjà en ligne (dont celles venues d'un
+// autre appareil), sans doublon, plus récentes d'abord.
+export function mergeActivity(remote = [], local = []) {
+  const ids = new Set(local.map(a => a.id));
+  const kept = (remote || []).filter(a => !ids.has(a.id));
+  return [...local, ...kept].sort((a, b) => (Date.parse(b.ts) || 0) - (Date.parse(a.ts) || 0));
 }
 
 // Renvoie { data, remoteOk }.
@@ -95,6 +106,21 @@ export async function loadSavedData(userId) {
   return { data: result, remoteOk: true };
 }
 
+// ── État de la synchronisation (pour le bandeau « Hors ligne » / « Synchronisé ») ──
+let _localOnly = false;       // changements gardés sur l'appareil, pas encore envoyables (session hors-ligne)
+const _syncListeners = new Set();
+export function getSyncState() {
+  return {
+    online: typeof navigator === "undefined" ? true : navigator.onLine !== false,
+    pending: !!_pendingSave || _saveInFlight || _localOnly,
+  };
+}
+export function subscribeSync(fn) {
+  _syncListeners.add(fn);
+  return () => _syncListeners.delete(fn);
+}
+const emitSync = () => { const st = getSyncState(); _syncListeners.forEach(fn => fn(st)); };
+
 // ── Envoi vers Supabase : regroupé (debounce) et jamais deux envois en parallèle ──
 const REMOTE_SAVE_DELAY = 1500;
 const REMOTE_RETRY_DELAY = 30000;
@@ -137,6 +163,7 @@ async function flushRemoteSave() {
   _pendingSave = null;
   if (_blockedUsers.has(userId)) return;
   _saveInFlight = true;
+  emitSync();
   let ok = false;
   try {
     const now = new Date().toISOString();
@@ -149,6 +176,7 @@ async function flushRemoteSave() {
       .upsert({ id: userId, data: publicDataFor(data), updated_at: now });
     if (pubError) throw pubError;
     ok = true;
+    _localOnly = false;
     // La copie locale correspond à ce qui est en ligne → plus rien en attente
     const local = loadLocalData(userId);
     if (local._savedAt === data._savedAt) saveLocalData({ ...local, _dirty: false }, userId);
@@ -158,12 +186,14 @@ async function flushRemoteSave() {
   } finally {
     _saveInFlight = false;
     if (_pendingSave) scheduleRemoteSave(ok ? REMOTE_SAVE_DELAY : REMOTE_RETRY_DELAY);
+    emitSync();
   }
 }
 
 if (typeof window !== "undefined") {
   // Réseau revenu → on retente tout de suite
-  window.addEventListener("online", () => { flushRemoteSave(); });
+  window.addEventListener("online", () => { emitSync(); flushRemoteSave(); });
+  window.addEventListener("offline", emitSync);
   // App mise en arrière-plan / fermée → on envoie sans attendre le délai
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushRemoteSave();
@@ -173,7 +203,7 @@ if (typeof window !== "undefined") {
 export function persistData(data, userId, remoteOk) {
   if (userId && _blockedUsers.has(userId)) return;
   const savedAt = Date.now();
-  // localStorage : version allégée (sans activityLog ni watchedEpisodes qui sont volumineux)
+  // localStorage : version allégée (séries réduites, seulement les dernières lignes d'activité)
   const localData = {
     _savedAt: savedAt,
     _dirty: true, // repassera à false une fois l'envoi Supabase confirmé
@@ -186,6 +216,8 @@ export function persistData(data, userId, remoteOk) {
       year: s.year, status: s.status, rawStatus: s.rawStatus, origin_country: s.origin_country, voteCount: s.voteCount,
     })),
     watchHistory: data.watchHistory,
+    watchedEpisodes: data.watchedEpisodes,
+    activityLog: (data.activityLog || []).slice(0, LOCAL_ACTIVITY),
     lists: data.lists,
     tags: data.tags,
     pinnedBadgeIds: data.pinnedBadgeIds,
@@ -196,7 +228,9 @@ export function persistData(data, userId, remoteOk) {
   };
   saveLocalData(localData, userId);
   // Supabase : données complètes — seulement si on a pu lire Supabase au chargement
-  if (!userId || !remoteOk) return;
+  if (!userId) return;
+  if (!remoteOk) { _localOnly = true; emitSync(); return; }
   _pendingSave = { data: { ...data, _savedAt: savedAt }, userId };
   scheduleRemoteSave();
+  emitSync();
 }

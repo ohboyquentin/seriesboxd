@@ -109,8 +109,9 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
       try {
         const [full, credits, prov] = await Promise.all([
           tmdbViaClaude(`/tv/${series.tmdbId}`),
-          tmdbViaClaude(`/tv/${series.tmdbId}/credits`),
-          tmdbViaClaude(`/tv/${series.tmdbId}/watch/providers`),
+          // Hors-ligne, le casting ou les plateformes peuvent manquer : la fiche s'affiche quand même
+          tmdbViaClaude(`/tv/${series.tmdbId}/credits`).catch(() => ({})),
+          tmdbViaClaude(`/tv/${series.tmdbId}/watch/providers`).catch(() => ({})),
         ]);
         const cast = (credits.cast || []).slice(0, 6).map(c => ({
           name: c.name, role: c.character, avatar: initialOf(c.name),
@@ -122,7 +123,8 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
           logo: p.logo_path ? `${IMG}/w45${p.logo_path}` : null,
         }));
         const seasonNums = (full.seasons || []).filter(s => s.season_number > 0).map(s => s.season_number);
-        const seasonData = await Promise.all(seasonNums.map(n => tmdbViaClaude(`/tv/${series.tmdbId}/season/${n}`)));
+        // Une saison indisponible (hors-ligne, jamais chargée) est simplement absente de la liste
+        const seasonData = (await Promise.all(seasonNums.map(n => tmdbViaClaude(`/tv/${series.tmdbId}/season/${n}`).catch(() => null)))).filter(Boolean);
         setDetail({ ...full, cast, streaming });
         setSeasons(seasonData.map(sd => ({
           n: sd.season_number,
@@ -137,7 +139,7 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
             guest_stars: ep.guest_stars || [],
           })),
         })));
-        setOpenSeason(seasonNums[0] || 1);
+        setOpenSeason(seasonData[0]?.season_number || seasonNums[0] || 1);
         // Met à jour le compteur total d'épisodes/saisons dans la library
         // (number_of_episodes n'existe que sur l'endpoint détail, pas sur search/trending)
         if (full.number_of_episodes) {

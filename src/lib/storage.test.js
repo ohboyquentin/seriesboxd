@@ -10,7 +10,7 @@ vi.mock("./supabase.js", () => {
   return { supabase: { from: (table) => query(table) } };
 });
 
-const { mergeLocalIntoRemote, loadSavedData } = await import("./storage.js");
+const { mergeLocalIntoRemote, mergeActivity, loadSavedData } = await import("./storage.js");
 
 describe("mergeLocalIntoRemote — copie locale plus récente par-dessus les données en ligne", () => {
   const remote = {
@@ -22,7 +22,7 @@ describe("mergeLocalIntoRemote — copie locale plus récente par-dessus les don
   const local = { library: [{ tmdbId: 1, title: "A", watched: true }], lists: ["local"] };
   const merged = mergeLocalIntoRemote(remote, local);
 
-  it("ne touche jamais aux épisodes cochés ni au journal (absents de la copie locale)", () => {
+  it("ancienne copie locale sans épisodes ni journal → ceux en ligne sont gardés", () => {
     expect(merged.watchedEpisodes).toEqual({ 1: { S1E1: true } });
     expect(merged.activityLog).toEqual([{ id: 1 }]);
   });
@@ -34,6 +34,26 @@ describe("mergeLocalIntoRemote — copie locale plus récente par-dessus les don
   });
   it("reprend les champs légers locaux (listes…)", () => {
     expect(merged.lists).toEqual(["local"]);
+  });
+});
+
+describe("Hors-ligne : épisodes et journal gardés sur l'appareil", () => {
+  it("épisodes cochés hors-ligne → repris au retour du réseau", () => {
+    const merged = mergeLocalIntoRemote(
+      { watchedEpisodes: { 1: { S1E1: true } }, library: [] },
+      { watchedEpisodes: { 1: { S1E1: true, S1E2: true } } },
+    );
+    expect(merged.watchedEpisodes).toEqual({ 1: { S1E1: true, S1E2: true } });
+  });
+  it("journal : lignes ajoutées hors-ligne + anciennes lignes en ligne, sans doublon", () => {
+    const remote = [{ id: 2, ts: "2026-01-02" }, { id: 1, ts: "2026-01-01" }];
+    const local = [{ id: 3, ts: "2026-01-03" }, { id: 2, ts: "2026-01-02" }];
+    expect(mergeActivity(remote, local).map(a => a.id)).toEqual([3, 2, 1]);
+  });
+  it("journal : une ligne ajoutée depuis un autre appareil est gardée", () => {
+    const remote = [{ id: 9, ts: "2026-01-05" }, { id: 2, ts: "2026-01-02" }];
+    const local = [{ id: 2, ts: "2026-01-02" }];
+    expect(mergeActivity(remote, local).map(a => a.id)).toEqual([9, 2]);
   });
 });
 
