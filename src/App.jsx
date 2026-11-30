@@ -43,6 +43,8 @@ const ReviewsPage = lazyPage(() => import("./pages/ReviewsPage.jsx"), "ReviewsPa
 const SeeAllPage = lazyPage(() => import("./pages/SeeAllPage.jsx"), "SeeAllPage");
 const SettingsPage = lazyPage(() => import("./pages/SettingsPage.jsx"), "SettingsPage");
 const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.jsx"), "PrivacyPage");
+const TermsPage = lazyPage(() => import("./pages/LegalPages.jsx"), "TermsPage");
+const LegalNoticePage = lazyPage(() => import("./pages/LegalPages.jsx"), "LegalNoticePage");
 const NotificationsPage = lazyPage(() => import("./pages/NotificationsPage.jsx"), "NotificationsPage");
 const RecapPage = lazyPage(() => import("./pages/RecapPage.jsx"), "RecapPage");
 const ImportPage = lazyPage(() => import("./pages/ImportPage.jsx"), "ImportPage");
@@ -117,6 +119,7 @@ export default function SeriesBoxd() {
   // Écran « nouveau mot de passe » : "recovery" (arrivée par le lien de l'e-mail), "change" (depuis les paramètres) ou null
   const [passwordScreen, setPasswordScreen] = useState(OPENED_FROM_RECOVERY_LINK ? "recovery" : null);
   const [showPrivacy, setShowPrivacy] = useState(false);          // page « Confidentialité »
+  const [legalPage, setLegalPage] = useState(null);               // "terms" | "notice" : Conditions d'utilisation, Mentions légales
   // Notifications
   const [showNotifications, setShowNotifications] = useState(false);
   const [showRecap, setShowRecap] = useState(false);      // récap annuel « Ton année en séries »
@@ -672,6 +675,7 @@ export default function SeriesBoxd() {
     epPopup           && { key: "episode",    close: () => setEpPopup(null) },
     confirm           && { key: "confirm",    close: () => setConfirm(null) },
     showPrivacy       && { key: "privacy",    close: () => setShowPrivacy(false) },
+    legalPage         && { key: "legal",      close: () => setLegalPage(null) },
     showNotifications && { key: "notifs",     close: () => setShowNotifications(false) },
     showRecap         && { key: "recap",      close: () => setShowRecap(false) },
     showImport        && { key: "import",     close: () => setShowImport(false) },
@@ -691,8 +695,10 @@ export default function SeriesBoxd() {
 
   if (!authUser) return (
     <div style={{ position: "fixed", inset: 0, zIndex: 99999 }}>
-      <AuthScreen onOpenPrivacy={() => setShowPrivacy(true)} notice={accountDeleted ? "Ton compte et toutes tes données ont été supprimés." : ""} />
+      <AuthScreen onOpenPrivacy={() => setShowPrivacy(true)} onOpenTerms={() => setLegalPage("terms")} onOpenNotice={() => setLegalPage("notice")} notice={accountDeleted ? "Ton compte et toutes tes données ont été supprimés." : ""} />
       {showPrivacy && <PrivacyPage onClose={() => setShowPrivacy(false)} />}
+      {legalPage === "terms" && <TermsPage onClose={() => setLegalPage(null)} />}
+      {legalPage === "notice" && <LegalNoticePage onClose={() => setLegalPage(null)} />}
     </div>
   );
 
@@ -1145,10 +1151,14 @@ export default function SeriesBoxd() {
           onExportData={async () => downloadJson(`seriesboxd-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`, await exportMyData(authUserId))}
           onDeleteAccount={async () => { await deleteMyAccount(authUserId); setAccountDeleted(true); setShowSettingsPage(false); }}
           onOpenPrivacy={() => setShowPrivacy(true)}
+          onOpenTerms={() => setLegalPage("terms")}
+          onOpenNotice={() => setLegalPage("notice")}
           onOpenImport={() => { setShowSettingsPage(false); setShowImport(true); }} />}
         <Snackbar snackbar={snackbar} onClose={closeSnackbar} />
         <SyncBanner />
         {showPrivacy && <PrivacyPage onClose={() => setShowPrivacy(false)} />}
+        {legalPage === "terms" && <TermsPage onClose={() => setLegalPage(null)} />}
+        {legalPage === "notice" && <LegalNoticePage onClose={() => setLegalPage(null)} />}
         {showTonight && <TonightPage library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} onOpen={openSeries} onClose={() => setShowTonight(false)} />}
         {showImport && <ImportPage onImport={handleImport} onClose={() => setShowImport(false)} />}
         {showRecap && <RecapPage year={recapYearFor()} library={library} watchedEpisodes={watchedEpisodes} activityLog={activityLog} watchHistory={watchHistory} reviews={myReviews} userName={user.name} onClose={() => setShowRecap(false)} />}

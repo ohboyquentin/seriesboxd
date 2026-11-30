@@ -1,8 +1,6 @@
 import { ORANGE } from "../constants/theme.js";
 import { scrollTopOnMount } from "../lib/dom.js";
-
-// Adresse de contact affichée sur la page (à renseigner quand elle sera créée)
-const PRIVACY_CONTACT_EMAIL = "";
+import { CONTACT_EMAIL as PRIVACY_CONTACT_EMAIL } from "../constants/contact.js";
 const LAST_UPDATE = "23 novembre 2026";
 
 function Section({ title, children }) {

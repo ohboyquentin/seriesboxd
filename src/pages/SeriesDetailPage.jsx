@@ -409,6 +409,9 @@ export function SeriesDetailPage({ series, library = [], onClose, onRate, onMark
             ) : (
               <div style={{ color: "#888888", fontSize: 13 }}>Non disponible en France pour l'instant</div>
             )}
+            <div style={{ color: "#888888", fontSize: 11, marginTop: 10 }}>
+              Source : <a href="https://www.justwatch.com/fr" target="_blank" rel="noopener noreferrer" style={{ color: "#aaa" }}>JustWatch</a>
+            </div>
           </div>
 
           {/* Séries similaires */}
